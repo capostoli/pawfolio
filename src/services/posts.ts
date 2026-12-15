@@ -6,6 +6,7 @@ import * as v from "../validate.ts";
 import { getProfile, type Profile } from "./profiles.ts";
 import { roleOf } from "./guardians.ts";
 import { hashtags } from "../text.ts";
+import { notifyMentions } from "./mentions.ts";
 
 export const VISIBILITIES = ["public", "friends", "private"] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
@@ -87,6 +88,7 @@ export function createPost(db: DB, authorId: string, input: CreatePostInput): Po
     input.media.forEach((m, i) => {
       addMedia.run(id, i, v.oneOf("media kind", m.kind, ["image", "video"] as const), checkUrl(m.url), v.text("alt text", m.alt ?? "", { max: 500 }));
     });
+    notifyMentions(db, caption, id, authorId, authorId);
     return getPost(db, id);
   });
 }
