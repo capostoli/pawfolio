@@ -83,4 +83,11 @@ export const migrations: Migration[] = [
       CREATE INDEX playdates_by_to ON playdates(to_pet_id);
     `,
   },
+  {
+    version: 4,
+    sql: `
+      ALTER TABLE profiles ADD COLUMN birthday TEXT CHECK (birthday IS NULL OR birthday GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]');
+      ALTER TABLE profiles ADD COLUMN remembered_at TEXT;
+    `,
+  },
 ];

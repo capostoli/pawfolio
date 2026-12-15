@@ -18,6 +18,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 011 Mutual friends and friend-of-friend suggestions that skip pending and blocked people
 - 012 Playdates: explicit pet-to-pet links for pets whose humans are not friends
 - 013 Explain pet friendships in words: which humans are friends, shared home, playdate
+- 014 Pet birthdays: schema columns, date validation, age in years and months, leap-day rule
 
 ## Planned
 
