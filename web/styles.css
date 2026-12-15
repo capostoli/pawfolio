@@ -91,7 +91,7 @@ textarea { min-height: 88px; resize: vertical; }
 .chip input { width: auto; }
 .composer .row select { width: auto; }
 
-.post { padding: 0; overflow: hidden; }
+.card.post { padding: 0; overflow: hidden; }
 .post-head { display: flex; gap: var(--s3); align-items: center; padding: var(--s4); }
 .post-head > div { flex: 1; }
 .media { display: grid; gap: 2px; background: var(--line); }
