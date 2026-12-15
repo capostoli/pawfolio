@@ -18,6 +18,8 @@ export interface AppOptions {
   /** Requests per minute per client IP for reads, and for writes (POST, PATCH, DELETE). */
   readsPerMinute?: number;
   writesPerMinute?: number;
+  /** Browser origins allowed to call the API (CORS). Same-origin needs no entry. */
+  allowedOrigins?: string[];
 }
 
 export function createApp(db: DB, opts: AppOptions = {}): App {
@@ -37,6 +39,18 @@ export function createApp(db: DB, opts: AppOptions = {}): App {
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? "/", "http://localhost");
+      const origin = req.headers.origin;
+      if (origin && (opts.allowedOrigins ?? []).includes(origin)) {
+        res.setHeader("access-control-allow-origin", origin);
+        res.setHeader("vary", "origin");
+        res.setHeader("access-control-allow-headers", "authorization, content-type");
+        res.setHeader("access-control-allow-methods", "GET, POST, PATCH, DELETE");
+        res.setHeader("access-control-max-age", "600");
+      }
+      if (req.method === "OPTIONS") {
+        res.writeHead(204).end();
+        return;
+      }
       const ip = req.socket.remoteAddress ?? "unknown";
       (req.method === "GET" || req.method === "HEAD" ? reads : writes).take(ip);
       const found = router.match(req.method ?? "GET", url.pathname);

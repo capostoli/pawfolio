@@ -52,6 +52,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 045 HTTP notifications inbox (unread, mark read) and profile search
 - 046 Server entry: npm start, WAL mode, hourly birthday job, graceful shutdown
 - 047 Rate limiting: token buckets per IP, separate read and write budgets, 429 with retry-after
+- 048 CORS: allow-list of origins (PAWFOLIO_ORIGINS), preflight handling
 
 ## Planned
 

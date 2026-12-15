@@ -1,8 +1,8 @@
-﻿import { mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import type { AddressInfo } from "node:net";
 import { openDb, type DB } from "./db.ts";
-import { createApp, type App } from "./http/app.ts";
+import { createApp, type App, type AppOptions } from "./http/app.ts";
 import { runBirthdayJob } from "./jobs/birthdays.ts";
 
 export interface Running {
@@ -17,6 +17,7 @@ export interface ServeOpts {
   host?: string;
   dbPath?: string;
   jobIntervalMs?: number;
+  app?: AppOptions;
 }
 
 /** Opens the database, starts HTTP, and runs the birthday job every hour. */
@@ -25,7 +26,7 @@ export async function serve(opts: ServeOpts = {}): Promise<Running> {
   if (dbPath !== ":memory:") mkdirSync(dirname(dbPath), { recursive: true });
   const db = openDb(dbPath);
   if (dbPath !== ":memory:") db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
-  const app = createApp(db);
+  const app = createApp(db, opts.app);
   await new Promise<void>((resolve) => app.server.listen(opts.port ?? 0, opts.host ?? "127.0.0.1", resolve));
   const timer = setInterval(() => {
     try {
