@@ -3,13 +3,21 @@ import { field, form, h, link, mount } from "./ui.js";
 import { feedView } from "./views/feed.js";
 import { editProfileView, newPetView, profileView } from "./views/profile.js";
 import { searchView, tagView } from "./views/search.js";
+import { notificationsView } from "./views/notifications.js";
 
 const app = document.getElementById("app");
-const state = { me: null, myPets: [], instagram: false };
+const state = { me: null, myPets: [], instagram: false, unread: 0 };
 
 /** What every view gets: who is signed in, their pets, and a way to redraw. */
 async function context() {
-  if (state.me) state.myPets = await get(`/profiles/${encodeURIComponent(state.me.handle)}/pets`).catch(() => []);
+  if (state.me) {
+    const [pets, inbox] = await Promise.all([
+      get(`/profiles/${encodeURIComponent(state.me.handle)}/pets`).catch(() => []),
+      location.hash === "#/notifications" ? { unread: 0 } : get("/me/notifications").catch(() => ({ unread: 0 })),
+    ]);
+    state.myPets = pets;
+    state.unread = inbox.unread;
+  }
   return { me: state.me, myPets: state.myPets, instagram: state.instagram, rerender: render };
 }
 
@@ -47,7 +55,7 @@ function shell() {
       "nav",
       {},
       me
-        ? [link("#/search", "Search"), link(`#/@${me.handle}`, `@${me.handle}`), h("button", { class: "quiet", onclick: signOut }, "Sign out")]
+        ? [link("#/search", "Search"), link("#/notifications", ["Inbox", state.unread ? h("span", { class: "badge", "aria-label": `${state.unread} unread` }, String(state.unread)) : null]), link(`#/@${me.handle}`, `@${me.handle}`), h("button", { class: "quiet", onclick: signOut }, "Sign out")]
         : [link("#/signin", "Sign in"), link("#/join", "Join", { class: "button" })],
     ),
   );
@@ -114,6 +122,7 @@ route(/^\/$/, (main, ctx) => {
 route(/^\/@([A-Za-z0-9_]{3,30})$/, profileView);
 route(/^\/pets\/new$/, newPetView);
 route(/^\/search$/, searchView);
+route(/^\/notifications$/, notificationsView);
 route(/^\/tag\/([^/]+)$/, tagView);
 route(/^\/@([A-Za-z0-9_]{3,30})\/edit$/, editProfileView);
 

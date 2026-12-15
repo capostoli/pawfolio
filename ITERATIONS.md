@@ -78,6 +78,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 071 Fix: the hidden attribute now wins over button and block display rules (pager button, comment panel)
 - 072 Web edit profile: name, handle, bio, breed, birthday; co-guardians; memorial switch for owners
 - 073 Web search (live, pets or people) with trending tags, and hashtag pages
+- 074 Web inbox: readable notification lines, accept or decline friend requests, unread badge in the top bar
 
 ## Planned
 
