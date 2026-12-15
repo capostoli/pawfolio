@@ -72,6 +72,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 065 Profile pages show the linked Instagram account as a link
 - 066 Static web serving: strict CSP, no-frame, path traversal blocked
 - 067 Web client shell: hash router, safe DOM helpers (no innerHTML), sign in, join, landing page, styles
+- 068 Web feed: composer (pick pets, upload, alt text, visibility), post cards, like and comment as a pet, paging
 
 ## Planned
 

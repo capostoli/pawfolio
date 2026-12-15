@@ -1,8 +1,15 @@
 import { get, post, setToken, token } from "./api.js";
-import { field, form, h, handleLink, link, mount } from "./ui.js";
+import { field, form, h, link, mount } from "./ui.js";
+import { feedView } from "./views/feed.js";
 
 const app = document.getElementById("app");
-const state = { me: null };
+const state = { me: null, myPets: [], instagram: false };
+
+/** What every view gets: who is signed in, their pets, and a way to redraw. */
+async function context() {
+  if (state.me) state.myPets = await get(`/profiles/${encodeURIComponent(state.me.handle)}/pets`).catch(() => []);
+  return { me: state.me, myPets: state.myPets, instagram: state.instagram, rerender: render };
+}
 
 const routes = [];
 function route(re, view) {
@@ -12,13 +19,14 @@ function route(re, view) {
 async function render() {
   const path = location.hash.slice(1) || "/";
   if (token() && !state.me) state.me = await get("/me").catch(() => null);
+  const ctx = await context();
   for (const r of routes) {
     const m = r.re.exec(path);
     if (!m) continue;
     const main = h("main", { class: "page" });
     mount(app, shell(), main);
     try {
-      await r.view(main, ...m.slice(1).map(decodeURIComponent));
+      await r.view(main, ctx, ...m.slice(1).map(decodeURIComponent));
     } catch (err) {
       mount(main, h("p", { class: "empty" }, err.message));
     }
@@ -90,7 +98,7 @@ route(/^\/join$/, (main) => {
   );
 });
 
-route(/^\/$/, (main) => {
+route(/^\/$/, (main, ctx) => {
   if (!state.me) {
     mount(main, h("section", { class: "hero" },
       h("h1", {}, "Your pets have friends too."),
@@ -98,10 +106,9 @@ route(/^\/$/, (main) => {
       link("#/join", "Make an account", { class: "button" })));
     return;
   }
-  mount(main, h("p", {}, "Hello, ", handleLink(state.me.handle)));
+  feedView(main, ctx);
 });
 
-export { route, render, state };
-
+get("/integrations/instagram").then((r) => (state.instagram = r.enabled)).catch(() => {});
 window.addEventListener("hashchange", render);
 render();
