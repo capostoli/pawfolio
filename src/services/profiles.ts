@@ -24,6 +24,13 @@ function checkHandle(db: DB, raw: unknown): string {
   if (db.prepare("SELECT 1 FROM profiles WHERE handle = ?").get(handle)) {
     throw new DomainError("conflict", `handle @${handle} is taken`);
   }
+  const held = db.prepare("SELECT changed_at FROM handle_history WHERE old_handle = ?").get(handle) as
+    | { changed_at: string }
+    | undefined;
+  if (held && (Date.parse(nowIso()) - Date.parse(held.changed_at)) / 86_400_000 < HANDLE_HOLD_DAYS) {
+    throw new DomainError("conflict", `handle @${handle} is taken`);
+  }
+  if (held) db.prepare("DELETE FROM handle_history WHERE old_handle = ?").run(handle);
   return handle;
 }
 
@@ -87,10 +94,47 @@ export function getProfile(db: DB, id: string): Profile {
   return row;
 }
 
+/** Finds a profile by its handle, or by a handle it used before (old links keep working). */
 export function getProfileByHandle(db: DB, handle: string): Profile {
   const row = db.prepare("SELECT * FROM profiles WHERE handle = ?").get(handle) as Profile | undefined;
-  if (!row) throw new DomainError("not_found", `@${handle} not found`);
-  return row;
+  if (row) return row;
+  const old = db.prepare("SELECT profile_id FROM handle_history WHERE old_handle = ?").get(handle) as
+    | { profile_id: string }
+    | undefined;
+  if (!old) throw new DomainError("not_found", `@${handle} not found`);
+  return getProfile(db, old.profile_id);
+}
+
+/** Old handles stay reserved for their profile for this long, then anyone may take them. */
+export const HANDLE_HOLD_DAYS = 30;
+
+export function renameHandle(db: DB, actorId: string, profileId: string, newHandle: string): Profile {
+  return transaction(db, () => {
+    const profile = getProfile(db, profileId);
+    if (!canEditProfile(db, actorId, profileId)) throw new DomainError("forbidden", "you cannot edit this profile");
+    const handle = v.handle(newHandle);
+    if (handle.toLowerCase() === profile.handle.toLowerCase()) {
+      db.prepare("UPDATE profiles SET handle = ? WHERE id = ?").run(handle, profileId);
+      return getProfile(db, profileId);
+    }
+    if (db.prepare("SELECT 1 FROM profiles WHERE handle = ?").get(handle)) {
+      throw new DomainError("conflict", `handle @${handle} is taken`);
+    }
+    const held = db.prepare("SELECT profile_id, changed_at FROM handle_history WHERE old_handle = ?").get(handle) as
+      | { profile_id: string; changed_at: string }
+      | undefined;
+    if (held && held.profile_id !== profileId) {
+      const ageDays = (Date.parse(nowIso()) - Date.parse(held.changed_at)) / 86_400_000;
+      if (ageDays < HANDLE_HOLD_DAYS) throw new DomainError("conflict", `handle @${handle} is taken`);
+    }
+    db.prepare("DELETE FROM handle_history WHERE old_handle = ?").run(handle);
+    db.prepare(
+      `INSERT INTO handle_history (old_handle, profile_id, changed_at) VALUES (?, ?, ?)
+       ON CONFLICT (old_handle) DO UPDATE SET profile_id = excluded.profile_id, changed_at = excluded.changed_at`,
+    ).run(profile.handle, profileId, nowIso());
+    db.prepare("UPDATE profiles SET handle = ? WHERE id = ?").run(handle, profileId);
+    return getProfile(db, profileId);
+  });
 }
 
 export function petsOf(db: DB, humanId: string): Profile[] {

@@ -186,4 +186,14 @@ export const migrations: Migration[] = [
       CREATE INDEX notifications_inbox ON notifications(recipient_id, created_at DESC);
     `,
   },
+  {
+    version: 11,
+    sql: `
+      CREATE TABLE handle_history (
+        old_handle TEXT PRIMARY KEY COLLATE NOCASE,
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        changed_at TEXT NOT NULL
+      );
+    `,
+  },
 ];
