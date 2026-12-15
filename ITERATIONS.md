@@ -59,6 +59,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 052 API docs: error table, curl walk-through of the founding story, routes by area
 - 053 SecretBox: AES-256-GCM for tokens at rest, ready for Instagram access tokens
 - 054 Instagram client, OAuth half: authorize URL, code exchange, long-lived token, refresh, me; fake transport in tests
+- 055 Instagram client, media half: paged media list, container create/status, publish
 
 ## Planned
 

@@ -121,6 +121,48 @@ export class InstagramClient {
     return { id: String(j.user_id ?? j.id), username: String(j.username) };
   }
 
+  /** One page of the account's media, newest first. */
+  async listMedia(token: string, after?: string): Promise<{ items: IgMedia[]; next: string | null }> {
+    const u = new URL(this.graph("/me/media"));
+    u.searchParams.set("fields", "id,caption,media_type,media_url,permalink,timestamp,children{id,media_type,media_url}");
+    u.searchParams.set("limit", "25");
+    u.searchParams.set("access_token", token);
+    if (after) u.searchParams.set("after", after);
+    const j = await this.json(u.toString());
+    const next = j.paging?.next ? (j.paging?.cursors?.after ?? null) : null;
+    return { items: (j.data ?? []) as IgMedia[], next };
+  }
+
+  /**
+   * Step 1 of publishing: a container. Instagram downloads the file from
+   * `mediaUrl`, so it must be a public https URL at that moment.
+   */
+  async createContainer(igUserId: string, token: string, opts: { mediaUrl: string; kind: "image" | "video"; caption: string }): Promise<string> {
+    const form = new URLSearchParams({ caption: opts.caption, access_token: token });
+    if (opts.kind === "image") form.set("image_url", opts.mediaUrl);
+    else {
+      form.set("video_url", opts.mediaUrl);
+      form.set("media_type", "REELS");
+    }
+    const j = await this.json(this.graph(`/${igUserId}/media`), { method: "POST", body: form });
+    return String(j.id);
+  }
+
+  /** FINISHED, IN_PROGRESS, ERROR, EXPIRED or PUBLISHED. Videos need time before publishing. */
+  async containerStatus(containerId: string, token: string): Promise<string> {
+    const u = new URL(this.graph(`/${containerId}`));
+    u.searchParams.set("fields", "status_code");
+    u.searchParams.set("access_token", token);
+    return String((await this.json(u.toString())).status_code);
+  }
+
+  /** Step 2: publish the container. Returns the Instagram media id. */
+  async publish(igUserId: string, token: string, containerId: string): Promise<string> {
+    const form = new URLSearchParams({ creation_id: containerId, access_token: token });
+    const j = await this.json(this.graph(`/${igUserId}/media_publish`), { method: "POST", body: form });
+    return String(j.id);
+  }
+
   protected async json(url: string, init?: RequestInit): Promise<Record<string, any>> {
     const res = await this.fetch(url, init);
     let body: Record<string, any>;

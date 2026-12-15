@@ -45,3 +45,31 @@ test("Instagram errors become domain errors", async () => {
     return true;
   });
 });
+
+test("list media pages and the two-step publish", async () => {
+  const ig = fakeInstagram({
+    "GET graph.instagram.com/me/media": (c) =>
+      c.url.searchParams.get("after")
+        ? [200, { data: [{ id: "m1", media_type: "IMAGE", media_url: "https://cdn/1.jpg", timestamp: "2026-01-01T00:00:00+0000" }], paging: {} }]
+        : [200, { data: [{ id: "m2", media_type: "VIDEO", media_url: "https://cdn/2.mp4", timestamp: "2026-01-02T00:00:00+0000" }], paging: { cursors: { after: "C1" }, next: "https://graph.instagram.com/me/media?after=C1" } }],
+    "POST graph.instagram.com/1784/media": (c) => {
+      const f = new URLSearchParams(c.body);
+      assert.equal(f.get("image_url"), "https://pawfolio.example/uploads/a.jpg");
+      assert.equal(f.get("caption"), "Beach day");
+      return [200, { id: "container-9" }];
+    },
+    "GET graph.instagram.com/container-9": () => [200, { status_code: "FINISHED", id: "container-9" }],
+    "POST graph.instagram.com/1784/media_publish": (c) => {
+      assert.equal(new URLSearchParams(c.body).get("creation_id"), "container-9");
+      return [200, { id: "ig-media-77" }];
+    },
+  });
+  const client = new InstagramClient(cfg, ig.fetch);
+  const p1 = await client.listMedia("tok");
+  assert.deepEqual([p1.items[0].id, p1.next], ["m2", "C1"]);
+  const p2 = await client.listMedia("tok", "C1");
+  assert.deepEqual([p2.items[0].id, p2.next], ["m1", null]);
+  const container = await client.createContainer("1784", "tok", { mediaUrl: "https://pawfolio.example/uploads/a.jpg", kind: "image", caption: "Beach day" });
+  assert.equal(await client.containerStatus(container, "tok"), "FINISHED");
+  assert.equal(await client.publish("1784", "tok", container), "ig-media-77");
+});
