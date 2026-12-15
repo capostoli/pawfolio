@@ -92,7 +92,7 @@ export async function profileView(main, ctx, handle) {
       v.viewer.petFriendReasons.length
         ? h("p", { class: "reason" }, `Friends with your pets because ${v.viewer.petFriendReasons.join("; ")}.`)
         : null,
-      h("div", { class: "row start" }, relationButton(v, ctx), followButton(v, ctx),
+      h("div", { class: "row start" }, relationButton(v, ctx), followButton(v, ctx), playdateButton(v, ctx),
         v.viewer.canEdit ? link(`#/@${enc(p.handle)}/edit`, "Edit profile", { class: "button quiet" }) : null)),
     friends,
     h("h2", { class: "section-title" }, "Posts"),
@@ -194,4 +194,19 @@ function instagramCard(p, v) {
            location.href = url;
          } }, "Connect Instagram")],
     status);
+}
+/** On another pet's page: ask for a playdate for one of my pets. */
+function playdateButton(v, ctx) {
+  if (!ctx.me || v.profile.kind !== "pet" || v.viewer.canEdit || !ctx.myPets.length) return null;
+  const mine = h("select", { "aria-label": "Which of your pets" }, ctx.myPets.map((p) => h("option", { value: p.handle }, p.displayName)));
+  const btn = h("button", { class: "quiet", async onclick() {
+    btn.disabled = true;
+    try {
+      const r = await post(`/pets/${enc(mine.value)}/playdates`, { handle: v.profile.handle });
+      btn.textContent = r.status === "accepted" ? "Now friends" : "Playdate requested";
+    } catch (err) {
+      btn.textContent = err.message;
+    }
+  } }, "Ask for a playdate");
+  return h("span", { class: "row start" }, ctx.myPets.length > 1 ? mine : null, btn);
 }

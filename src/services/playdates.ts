@@ -1,7 +1,7 @@
 import { type DB } from "../db.ts";
 import { DomainError } from "../errors.ts";
 import { nowIso } from "../clock.ts";
-import { getProfile } from "./profiles.ts";
+import { getProfile, type Profile } from "./profiles.ts";
 import { requireGuardian } from "./guardians.ts";
 import { inboxOwners, notify } from "./notifications.ts";
 
@@ -56,4 +56,20 @@ export function endPlaydate(db: DB, humanId: string, myPetId: string, otherPetId
     )
     .run(myPetId, otherPetId, otherPetId, myPetId);
   if (res.changes === 0) throw new DomainError("not_found", "no playdate link");
+}
+
+export interface PlaydateRequest {
+  from: Profile;
+  to: Profile;
+}
+
+/** Pending playdate requests sent to any pet `humanId` guards. */
+export function incomingPlaydates(db: DB, humanId: string): PlaydateRequest[] {
+  const rows = db
+    .prepare(
+      `SELECT p.from_pet_id, p.to_pet_id FROM playdates p JOIN guardianships g ON g.pet_id = p.to_pet_id
+       WHERE g.human_id = ? AND p.status = 'pending' ORDER BY p.created_at DESC`,
+    )
+    .all(humanId) as { from_pet_id: string; to_pet_id: string }[];
+  return rows.map((r) => ({ from: getProfile(db, r.from_pet_id), to: getProfile(db, r.to_pet_id) }));
 }

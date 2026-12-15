@@ -15,7 +15,7 @@ import {
 import { explainPetFriendship } from "../../services/explain.ts";
 import { follow, followersOf, followingOf, unfollow, isBlockedFrom } from "../../services/follows.ts";
 import { block, unblock } from "../../services/blocks.ts";
-import { acceptPlaydate, endPlaydate, requestPlaydate } from "../../services/playdates.ts";
+import { acceptPlaydate, endPlaydate, incomingPlaydates, requestPlaydate } from "../../services/playdates.ts";
 import { profileOut } from "../serialize.ts";
 import type { Router } from "../router.ts";
 import { body, optionalUser, requireUser } from "./auth.ts";
@@ -79,6 +79,9 @@ export function socialRoutes(r: Router, db: DB): void {
     unblock(db, requireUser(db, ctx), byHandle(ctx.params.handle).id);
   });
 
+  r.get("/me/playdate-requests", (ctx) =>
+    incomingPlaydates(db, requireUser(db, ctx)).map((p) => ({ from: profileOut(p.from), to: profileOut(p.to) })),
+  );
   // Playdates: POST /pets/buck/playdates {"handle":"rex"}
   r.post("/pets/:handle/playdates", (ctx) => ({
     status: requestPlaydate(db, requireUser(db, ctx), byHandle(ctx.params.handle).id, target(body(ctx)).id),

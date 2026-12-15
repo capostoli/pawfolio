@@ -21,7 +21,14 @@ export function sentence(n) {
 
 export async function notificationsView(main, ctx) {
   if (!ctx.me) return (location.hash = "#/signin");
-  const [inbox, requests] = await Promise.all([get("/me/notifications"), get("/me/friend-requests")]);
+  const [inbox, requests, playdates] = await Promise.all([get("/me/notifications"), get("/me/friend-requests"), get("/me/playdate-requests")]);
+  const playdateCard = playdates.length
+    ? h("section", { class: "card" },
+        h("h2", {}, "Playdate requests"),
+        h("ul", { class: "people" }, playdates.map((r) => h("li", {}, initial(r.from),
+          h("div", {}, handleLink(r.from.handle), " wants to be friends with ", handleLink(r.to.handle)),
+          h("button", { async onclick() { await post(`/pets/${encodeURIComponent(r.to.handle)}/playdates/${encodeURIComponent(r.from.handle)}/accept`); ctx.rerender(); } }, "Accept")))))
+    : null;
   const requestCard = requests.incoming.length
     ? h("section", { class: "card" },
         h("h2", {}, "Friend requests"),
@@ -31,6 +38,7 @@ export async function notificationsView(main, ctx) {
     : null;
   mount(main,
     requestCard,
+    playdateCard,
     h("section", { class: "card" },
       h("h1", {}, "Notifications"),
       inbox.items.length

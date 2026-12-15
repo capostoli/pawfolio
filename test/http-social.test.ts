@@ -42,7 +42,10 @@ test("follow, block, playdate routes", async (t) => {
   await s.call("POST", "/profiles/buck/follow", {}, pat);
   assert.deepEqual((await s.call("GET", "/profiles/buck/followers")).json.map((p: { handle: string }) => p.handle), ["pat"]);
   assert.equal((await s.call("POST", "/pets/buck/playdates", { handle: "rex" }, dave)).json.status, "pending");
+  const incoming = (await s.call("GET", "/me/playdate-requests", undefined, pat)).json;
+  assert.deepEqual(incoming.map((r: { from: { handle: string }; to: { handle: string } }) => [r.from.handle, r.to.handle]), [["buck", "rex"]]);
   await s.call("POST", "/pets/rex/playdates/buck/accept", {}, pat);
+  assert.deepEqual((await s.call("GET", "/me/playdate-requests", undefined, pat)).json, []);
   assert.deepEqual((await s.call("GET", "/profiles/rex/friends")).json[0].reasons, ["playdate"]);
   await s.call("POST", "/me/blocks", { handle: "pat" }, dave);
   assert.deepEqual((await s.call("GET", "/profiles/rex/friends")).json, []);
