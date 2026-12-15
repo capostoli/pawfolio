@@ -7,6 +7,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 
 - 001 Domain core: accounts, human and pet profiles, guardianships, friendships, derived pet friendships, 9 tests.
 - 002 Repo hygiene: LF line endings, .gitignore, MIT LICENSE
+- 003 CI: GitHub Actions runs npm test on Node 22 for every push and PR
 
 ## Planned
 
