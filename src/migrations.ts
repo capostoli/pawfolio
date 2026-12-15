@@ -147,4 +147,18 @@ export const migrations: Migration[] = [
       CREATE INDEX likes_by_profile ON likes(profile_id);
     `,
   },
+  {
+    version: 8,
+    sql: `
+      CREATE TABLE comments (
+        id TEXT PRIMARY KEY,
+        post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        acted_by TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        body TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX comments_by_post ON comments(post_id, created_at);
+    `,
+  },
 ];

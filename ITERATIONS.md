@@ -25,6 +25,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 018 Posts: humans post photos and videos for their pets, with visibility and alt text
 - 019 Post visibility: public, friends, private; guardians always see; blocks hide; hidden = not found
 - 020 Likes: a human likes as themself or as one of their pets; respects visibility
+- 021 Comments: as a human or as a pet; author, pet guardian or post author may delete
 
 ## Planned
 
