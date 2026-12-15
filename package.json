@@ -1,6 +1,6 @@
 {
   "name": "pawfolio",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A social network where pets have their own profiles next to their humans.",
   "type": "module",
   "private": true,

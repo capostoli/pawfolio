@@ -1,4 +1,5 @@
 import { createServer, type Server } from "node:http";
+import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { type DB } from "../db.ts";
 import { DomainError } from "../errors.ts";
@@ -54,7 +55,8 @@ export function createApp(db: DB, opts: AppOptions = {}): App {
   const store = new UploadStore(opts.uploadDir ?? "uploads");
   uploadRoutes(router, db, store);
   instagramRoutes(router, db, store, opts.instagram);
-  router.get("/openapi.json", () => openApi(router, "0.1.0"));
+  const version = (JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string }).version;
+  router.get("/openapi.json", () => openApi(router, version));
 
   const server = createServer(async (req, res) => {
     const started = performance.now();

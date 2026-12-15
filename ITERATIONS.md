@@ -105,27 +105,6 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 098 README: CI badge, the Dave and Chris example, feature list, run and Docker steps, document index (the change 097 missed)
 - 099 Architecture: data model table for all 17 migrations; final browser walkthrough (join, add pet, playdate across two accounts, settings) passed
 
-## Planned
+## Next
 
-Foundation: .gitignore + LICENSE, CI on GitHub Actions, typecheck with tsc, seed script (Dave, Buck, Chris, Cornelius),
-pagination helper, input validation module, clock injection for tests.
-
-People and pets: co-guardians, transfer ownership, pet birthday and age, species list, avatars, profile edit,
-pet memorial state, delete account cascade, handle rename with history.
-
-Social graph: list pending requests (in and out), decline, block (and its effect on pet friendships), mutual friends,
-friend suggestions (friends of friends), explicit pet playdate links, pet friend reason text, follows for public profiles.
-
-Content: posts authored by a human about one or more pets, media metadata, captions with #hashtags and @mentions,
-likes, comments, pet "pawprints" reaction, visibility (public, friends, private), edit and delete, feed (friends + follows),
-pet feed, hashtag search, profile search.
-
-API: node:http router, JSON errors, sessions with scrypt passwords, bearer tokens, auth middleware, rate limit,
-CORS, request logging, health endpoint, OpenAPI document, every service exposed.
-
-Notifications: friend request, accept, like, comment, mention, pet birthday.
-
-Instagram: integration port, OAuth URL builder, token exchange, media import, cross-post, webhook signature check,
-link a pet profile to its own Instagram account, import job state.
-
-Web client: static pages for sign in, feed, profile (human and pet), pet friends with reasons, post composer.
+The original plan is done. Open points and next work: [ROADMAP.md](ROADMAP.md).
