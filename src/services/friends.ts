@@ -2,6 +2,7 @@ import { type DB } from "../db.ts";
 import { DomainError } from "../errors.ts";
 import { nowIso } from "../clock.ts";
 import { getProfile, type Profile } from "./profiles.ts";
+import { isBlockedEitherWay } from "./blocks.ts";
 
 function requireHuman(db: DB, id: string): Profile {
   const p = getProfile(db, id);
@@ -16,6 +17,7 @@ export function requestFriendship(db: DB, fromId: string, toId: string): "pendin
   requireHuman(db, fromId);
   requireHuman(db, toId);
   if (fromId === toId) throw new DomainError("invalid", "you cannot befriend yourself");
+  if (isBlockedEitherWay(db, fromId, toId)) throw new DomainError("forbidden", "you cannot send this request");
   const existing = db
     .prepare(
       `SELECT requester_id, status FROM friendships
@@ -128,6 +130,12 @@ export function petFriendsOf(db: DB, petId: string): PetFriend[] {
        SELECT c.pet_id, group_concat(DISTINCT c.reason) AS reasons
        FROM candidates c
        WHERE c.pet_id <> :pet
+         AND NOT EXISTS (
+           SELECT 1 FROM guardianships og JOIN my_guardians mg
+           JOIN blocks b ON (b.blocker_id = og.human_id AND b.blocked_id = mg.human_id)
+                         OR (b.blocker_id = mg.human_id AND b.blocked_id = og.human_id)
+           WHERE og.pet_id = c.pet_id
+         )
        GROUP BY c.pet_id`,
     )
     .all({ pet: petId }) as { pet_id: string; reasons: string }[];

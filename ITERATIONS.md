@@ -14,6 +14,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 007 Validation module: trimmed names, length limits, email format, normalized species
 - 008 Co-guardians and ownership transfer; a co-guardian's friends also befriend the pet
 - 009 Friend requests: list incoming and outgoing, decline
+- 010 Blocking: ends friendship and requests; any guardian's block cancels the derived pet friendship
 
 ## Planned
 

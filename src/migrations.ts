@@ -53,4 +53,17 @@ export const migrations: Migration[] = [
       CREATE INDEX friendships_by_addressee ON friendships(addressee_id);
     `,
   },
+  {
+    version: 2,
+    sql: `
+      CREATE TABLE blocks (
+        blocker_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        blocked_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (blocker_id, blocked_id),
+        CHECK (blocker_id <> blocked_id)
+      );
+      CREATE INDEX blocks_by_blocked ON blocks(blocked_id);
+    `,
+  },
 ];
