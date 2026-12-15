@@ -281,4 +281,19 @@ export const migrations: Migration[] = [
       CREATE INDEX cross_posts_by_pet ON cross_posts(pet_id, created_at);
     `,
   },
+  {
+    version: 17,
+    sql: `
+      CREATE TABLE reports (
+        id TEXT PRIMARY KEY,
+        reporter_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        post_id TEXT REFERENCES posts(id) ON DELETE CASCADE,
+        reason TEXT NOT NULL CHECK (reason IN ('spam', 'harassment', 'animal_harm', 'not_a_pet', 'other')),
+        note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        resolved_at TEXT,
+        UNIQUE (reporter_id, post_id)
+      );
+    `,
+  },
 ];

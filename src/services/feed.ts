@@ -15,6 +15,7 @@ function run(db: DB, viewerId: string | null, where: string, params: Record<stri
     .prepare(
       `SELECT p.id, p.created_at FROM posts p
        WHERE ${where} AND ${VISIBLE_SQL}
+         AND NOT EXISTS (SELECT 1 FROM reports rp WHERE rp.post_id = p.id AND rp.reporter_id = :viewer)
          AND (:c_at IS NULL OR p.created_at < :c_at OR (p.created_at = :c_at AND p.id < :c_id))
        ORDER BY p.created_at DESC, p.id DESC
        LIMIT :lim`,

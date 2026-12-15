@@ -9,6 +9,7 @@ import { addComment, commentsOf, deleteComment } from "../../services/comments.t
 import { authorFeed, hashtagFeed, homeFeed, petFeed, trendingHashtags } from "../../services/feed.ts";
 import type { Page } from "../../pagination.ts";
 import { postOut, profileOut } from "../serialize.ts";
+import { reportPost } from "../../services/reports.ts";
 import type { Ctx, Router } from "../router.ts";
 import { body, optionalUser, requireUser } from "./auth.ts";
 
@@ -79,6 +80,11 @@ export function contentRoutes(r: Router, db: DB): void {
     return likesOf(db, ctx.params.id).map(profileOut);
   });
 
+  r.post("/posts/:id/reports", (ctx) => {
+    const b = body(ctx);
+    reportPost(db, requireUser(db, ctx), ctx.params.id, b.reason, b.note);
+    return { reported: true };
+  });
   r.get("/posts/:id/comments", (ctx) =>
     commentsOf(db, optionalUser(db, ctx), ctx.params.id).map((c) => ({ id: c.id, profile: profileOut(c.profile), body: c.body, createdAt: c.created_at })),
   );
