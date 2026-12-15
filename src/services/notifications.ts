@@ -11,7 +11,9 @@ export type NotificationType =
   | "comment"
   | "mention"
   | "playdate_request"
-  | "birthday";
+  | "birthday"
+  | "instagram_reconnect"
+  | "instagram_published";
 
 export interface Notification {
   id: string;

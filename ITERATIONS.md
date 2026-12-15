@@ -61,6 +61,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 054 Instagram client, OAuth half: authorize URL, code exchange, long-lived token, refresh, me; fake transport in tests
 - 055 Instagram client, media half: paged media list, container create/status, publish
 - 056 Instagram connect: link a pet's own Instagram, single-use state bound to the human, encrypted 60-day token
+- 057 Instagram token refresh job: renews tokens within 10 days of expiry, one reconnect notice when revoked
 
 ## Planned
 

@@ -1,4 +1,4 @@
-﻿import { test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openDb } from "../src/db.ts";
 import { seed } from "../src/seed.ts";
@@ -6,15 +6,8 @@ import { SecretBox } from "../src/secretbox.ts";
 import { InstagramClient } from "../src/integrations/instagram/client.ts";
 import { disconnect, finishConnect, linkedAccount, startConnect, tokenFor } from "../src/integrations/instagram/connect.ts";
 import { advanceClock, setClock } from "../src/clock.ts";
-import { cfg, fakeInstagram } from "./helpers/fake-instagram.ts";
+import { cfg, igServer } from "./helpers/fake-instagram.ts";
 
-export function igServer(username = "buck.the.lab", userId = "1784") {
-  return fakeInstagram({
-    "POST api.instagram.com/oauth/access_token": () => [200, { data: [{ access_token: "short", user_id: userId, permissions: "instagram_business_basic" }] }],
-    "GET graph.instagram.com/access_token": () => [200, { access_token: `long-${userId}`, expires_in: 5184000 }],
-    "GET graph.instagram.com/me": () => [200, { user_id: userId, username }],
-  });
-}
 
 const box = new SecretBox("s".repeat(40));
 

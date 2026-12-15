@@ -27,3 +27,26 @@ export function fakeInstagram(routes: Record<string, (c: Call) => [number, unkno
 }
 
 export const cfg = { clientId: "123", clientSecret: "shh-secret", redirectUri: "https://pawfolio.example/integrations/instagram/callback" };
+
+/** Instagram's OAuth endpoints for one account, plus any extra routes. */
+export function igServer(username = "buck.the.lab", userId = "1784", extra: Record<string, (c: Call) => [number, unknown]> = {}) {
+  return fakeInstagram({
+    "POST api.instagram.com/oauth/access_token": () => [200, { data: [{ access_token: "short", user_id: userId, permissions: "instagram_business_basic" }] }],
+    "GET graph.instagram.com/access_token": () => [200, { access_token: `long-${userId}`, expires_in: 5184000 }],
+    "GET graph.instagram.com/me": () => [200, { user_id: userId, username }],
+    ...extra,
+  });
+}
+
+/** Connects `profileId` (acting as `humanId`) through the real connect flow. */
+export async function linkInstagram(
+  db: import("../../src/db.ts").DB,
+  ig: import("../../src/integrations/instagram/client.ts").InstagramClient,
+  box: import("../../src/secretbox.ts").SecretBox,
+  humanId: string,
+  profileId: string,
+) {
+  const { startConnect, finishConnect } = await import("../../src/integrations/instagram/connect.ts");
+  const state = new URL(startConnect(db, ig, humanId, profileId)).searchParams.get("state")!;
+  return finishConnect(db, ig, box, humanId, state, "code");
+}
