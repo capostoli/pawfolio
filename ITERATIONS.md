@@ -24,6 +24,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 017 Follows: one-way follows of human or pet profiles, counts, block cleanup
 - 018 Posts: humans post photos and videos for their pets, with visibility and alt text
 - 019 Post visibility: public, friends, private; guardians always see; blocks hide; hidden = not found
+- 020 Likes: a human likes as themself or as one of their pets; respects visibility
 
 ## Planned
 

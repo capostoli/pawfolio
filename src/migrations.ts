@@ -134,4 +134,17 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    version: 7,
+    sql: `
+      CREATE TABLE likes (
+        post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        acted_by TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (post_id, profile_id)
+      );
+      CREATE INDEX likes_by_profile ON likes(profile_id);
+    `,
+  },
 ];
