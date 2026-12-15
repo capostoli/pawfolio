@@ -46,6 +46,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 039 Docs: architecture covers blocks, visibility, acting as a pet, notifications, sessions
 - 040 HTTP core: zero-dependency router, JSON bodies with size limit, error mapping, health endpoint
 - 041 HTTP auth: register, login, logout, logout everywhere, change password, /me, delete account
+- 042 HTTP profiles and pets: profile page, edit, rename, create pet, guardians, transfer, memorial
 
 ## Planned
 

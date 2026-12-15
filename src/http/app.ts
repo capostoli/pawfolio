@@ -3,6 +3,7 @@ import { type DB } from "../db.ts";
 import { DomainError } from "../errors.ts";
 import { readJson, Router, sendJson, type Ctx } from "./router.ts";
 import { authRoutes } from "./routes/auth.ts";
+import { profileRoutes } from "./routes/profiles.ts";
 
 export interface App {
   server: Server;
@@ -16,6 +17,7 @@ export function createApp(db: DB): App {
     return { ok: true };
   });
   authRoutes(router, db);
+  profileRoutes(router, db);
 
   const server = createServer(async (req, res) => {
     try {
