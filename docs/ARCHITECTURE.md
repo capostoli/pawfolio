@@ -1,4 +1,4 @@
-# Pawfolio architecture
+﻿# Pawfolio architecture
 
 Pawfolio is a social network where pets have their own profiles next to their humans.
 
@@ -74,7 +74,7 @@ Types: friend request and accept, "your pets are now friends", like, comment, me
 - Login throttling: 5 failures per email in 15 minutes gives HTTP 429.
 - Deleting an account deletes pets that have no other guardian; a shared pet passes to its oldest co-guardian.
 
-## Instagram (future)
+## Instagram
 
 See [INSTAGRAM.md](INSTAGRAM.md). The domain keeps `external_accounts` rows that link a profile to an outside account,
 so a pet profile can connect to its own Instagram account, separate from its human.

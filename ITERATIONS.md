@@ -67,6 +67,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 060 Instagram webhooks: subscription handshake, X-Hub-Signature-256 check, store-then-process event queue
 - 061 HTTP Instagram: connect, finish, status, disconnect, import, cross-post, webhooks; 503 when not configured
 - 062 Config from environment, .env.example, Instagram wiring in npm start, daily token refresh
+- 063 Instagram docs: features, the Meta facts the code depends on with sources, open points, setup, flow
 
 ## Planned
 
