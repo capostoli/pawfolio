@@ -47,6 +47,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 040 HTTP core: zero-dependency router, JSON bodies with size limit, error mapping, health endpoint
 - 041 HTTP auth: register, login, logout, logout everywhere, change password, /me, delete account
 - 042 HTTP profiles and pets: profile page, edit, rename, create pet, guardians, transfer, memorial
+- 043 HTTP social graph: friend requests, pet friends with reasons, suggestions, follows, blocks, playdates
 
 ## Planned
 
