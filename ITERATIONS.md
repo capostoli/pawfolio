@@ -45,6 +45,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 038 Login throttling: 5 failures per email in 15 minutes returns 429
 - 039 Docs: architecture covers blocks, visibility, acting as a pet, notifications, sessions
 - 040 HTTP core: zero-dependency router, JSON bodies with size limit, error mapping, health endpoint
+- 041 HTTP auth: register, login, logout, logout everywhere, change password, /me, delete account
 
 ## Planned
 

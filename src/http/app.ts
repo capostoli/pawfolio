@@ -2,6 +2,7 @@ import { createServer, type Server } from "node:http";
 import { type DB } from "../db.ts";
 import { DomainError } from "../errors.ts";
 import { readJson, Router, sendJson, type Ctx } from "./router.ts";
+import { authRoutes } from "./routes/auth.ts";
 
 export interface App {
   server: Server;
@@ -14,6 +15,7 @@ export function createApp(db: DB): App {
     db.prepare("SELECT 1").get();
     return { ok: true };
   });
+  authRoutes(router, db);
 
   const server = createServer(async (req, res) => {
     try {
