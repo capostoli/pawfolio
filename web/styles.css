@@ -141,3 +141,5 @@ textarea { min-height: 88px; resize: vertical; }
   .stats { gap: var(--s5); }
   .avatar.big { width: 56px; height: 56px; font-size: 1.375rem; }
 }
+
+button.quiet.on { border-color: var(--accent); color: var(--accent); }

@@ -23,8 +23,18 @@ function asProfile(db: DB, me: string, b: Record<string, unknown>): string {
 }
 
 export function contentRoutes(r: Router, db: DB): void {
-  const withCounts = (p: Post) => ({ ...postOut(p), likeCount: likeCount(db, p.id) });
-  const page = (pg: Page<Post>) => ({ items: pg.items.map(withCounts), next: pg.next });
+  const likedAsQuery = db.prepare(
+    `SELECT pr.handle FROM likes l JOIN profiles pr ON pr.id = l.profile_id
+     WHERE l.post_id = :post AND (l.profile_id = :me OR l.profile_id IN (SELECT pet_id FROM guardianships WHERE human_id = :me))
+     ORDER BY pr.handle`,
+  );
+  /** Adds the like count and, for a signed-in viewer, which of "me and my pets" already liked it. */
+  const withCounts = (p: Post, viewer: string | null) => ({
+    ...postOut(p),
+    likeCount: likeCount(db, p.id),
+    likedAs: viewer ? (likedAsQuery.all({ post: p.id, me: viewer }) as { handle: string }[]).map((r) => r.handle) : [],
+  });
+  const page = (pg: Page<Post>, viewer: string | null) => ({ items: pg.items.map((p) => withCounts(p, viewer)), next: pg.next });
 
   r.post("/posts", (ctx) => {
     const me = requireUser(db, ctx);
@@ -38,12 +48,17 @@ export function contentRoutes(r: Router, db: DB): void {
         petIds,
         media: b.media as MediaInput[],
       }),
+      me,
     );
   });
-  r.get("/posts/:id", (ctx) => withCounts(readPost(db, optionalUser(db, ctx), ctx.params.id)));
+  r.get("/posts/:id", (ctx) => {
+    const viewer = optionalUser(db, ctx);
+    return withCounts(readPost(db, viewer, ctx.params.id), viewer);
+  });
   r.patch("/posts/:id", (ctx) => {
     const b = body(ctx);
-    return withCounts(editPost(db, requireUser(db, ctx), ctx.params.id, { caption: b.caption as string | undefined, visibility: b.visibility as Visibility | undefined }));
+    const me = requireUser(db, ctx);
+    return withCounts(editPost(db, me, ctx.params.id, { caption: b.caption as string | undefined, visibility: b.visibility as Visibility | undefined }), me);
   });
   r.delete("/posts/:id", (ctx) => {
     deletePost(db, requireUser(db, ctx), ctx.params.id);
@@ -52,7 +67,7 @@ export function contentRoutes(r: Router, db: DB): void {
   r.post("/posts/:id/likes", (ctx) => {
     const me = requireUser(db, ctx);
     like(db, me, ctx.params.id, asProfile(db, me, body(ctx)));
-    return { likeCount: likeCount(db, ctx.params.id) };
+    return { likeCount: likeCount(db, ctx.params.id), likedAs: (likedAsQuery.all({ post: ctx.params.id, me }) as { handle: string }[]).map((r) => r.handle) };
   });
   r.delete("/posts/:id/likes", (ctx) => {
     const me = requireUser(db, ctx);
@@ -77,12 +92,18 @@ export function contentRoutes(r: Router, db: DB): void {
     deleteComment(db, requireUser(db, ctx), ctx.params.id);
   });
 
-  r.get("/feed", (ctx) => page(homeFeed(db, requireUser(db, ctx), pageOpts(ctx))));
+  r.get("/feed", (ctx) => {
+    const me = requireUser(db, ctx);
+    return page(homeFeed(db, me, pageOpts(ctx)), me);
+  });
   r.get("/profiles/:handle/posts", (ctx) => {
     const viewer = optionalUser(db, ctx);
     const p = getProfileByHandle(db, ctx.params.handle);
-    return page(p.kind === "pet" ? petFeed(db, viewer, p.id, pageOpts(ctx)) : authorFeed(db, viewer, p.id, pageOpts(ctx)));
+    return page(p.kind === "pet" ? petFeed(db, viewer, p.id, pageOpts(ctx)) : authorFeed(db, viewer, p.id, pageOpts(ctx)), viewer);
   });
-  r.get("/hashtags/:tag/posts", (ctx) => page(hashtagFeed(db, optionalUser(db, ctx), ctx.params.tag, pageOpts(ctx))));
+  r.get("/hashtags/:tag/posts", (ctx) => {
+    const viewer = optionalUser(db, ctx);
+    return page(hashtagFeed(db, viewer, ctx.params.tag, pageOpts(ctx)), viewer);
+  });
   r.get("/hashtags/trending", () => trendingHashtags(db, new Date(Date.parse(nowIso()) - 7 * 86_400_000).toISOString()));
 }

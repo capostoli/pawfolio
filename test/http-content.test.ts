@@ -20,7 +20,9 @@ test("post, like as a pet, comment, feeds over HTTP", async (t) => {
   const id = post.json.id;
   assert.equal((await s.call("GET", `/posts/${id}`)).status, 404, "friends-only post hidden from visitors");
 
-  assert.deepEqual((await s.call("POST", `/posts/${id}/likes`, { as: "cornelius" }, chris)).json, { likeCount: 1 });
+  assert.deepEqual((await s.call("POST", `/posts/${id}/likes`, { as: "cornelius" }, chris)).json, { likeCount: 1, likedAs: ["cornelius"] });
+  assert.deepEqual((await s.call("GET", `/posts/${id}`, undefined, chris)).json.likedAs, ["cornelius"]);
+  assert.deepEqual((await s.call("GET", `/posts/${id}`, undefined, dave)).json.likedAs, []);
   assert.equal((await s.call("POST", `/posts/${id}/likes`, { as: "buck" }, chris)).status, 403);
   await s.call("POST", `/posts/${id}/comments`, { body: "*blinks approvingly*", as: "cornelius" }, chris);
 

@@ -38,12 +38,35 @@ export function postCard(p, ctx) {
   const likeAs = me ? actorSelect(me, myPets, "like-as") : null;
   const comments = h("div", { class: "comments", hidden: true });
 
+  let liked = new Set(p.likedAs ?? []);
+  const likeButton = h("button", { class: "quiet", "aria-label": "Like" });
+  function paintLike() {
+    const who = likeAs?.value || me?.handle;
+    const on = !!who && liked.has(who);
+    likeButton.classList.toggle("on", on);
+    likeButton.setAttribute("aria-pressed", String(on));
+    likeButton.replaceChildren(on ? "Liked " : "Like ", likeCount);
+  }
+
+  /** Like, or take the like back, as me or as the pet picked in the menu. */
   async function like() {
     if (!me) return (location.hash = "#/signin");
     const as = likeAs?.value || undefined;
-    const r = await post(`/posts/${p.id}/likes`, as ? { as } : {});
-    likeCount.textContent = String(r.likeCount);
+    const who = as ?? me.handle;
+    if (liked.has(who)) {
+      await del(`/posts/${p.id}/likes${as ? `?as=${encodeURIComponent(as)}` : ""}`);
+      liked.delete(who);
+      likeCount.textContent = String(Number(likeCount.textContent) - 1);
+    } else {
+      const r = await post(`/posts/${p.id}/likes`, as ? { as } : {});
+      liked = new Set(r.likedAs);
+      likeCount.textContent = String(r.likeCount);
+    }
+    paintLike();
   }
+  likeButton.addEventListener("click", like);
+  likeAs?.addEventListener("change", paintLike);
+  paintLike();
 
   async function toggleComments() {
     comments.hidden = !comments.hidden;
@@ -88,7 +111,7 @@ export function postCard(p, ctx) {
           : h("img", { src: m.url, alt: m.alt || `Photo of ${p.pets.map((x) => x.displayName).join(" and ")}`, loading: "lazy" }))),
     p.caption ? h("p", { class: "caption" }, richText(p.caption)) : null,
     h("footer", { class: "post-actions" },
-      h("button", { class: "quiet", onclick: like, "aria-label": "Like" }, "Like ", likeCount),
+      likeButton,
       likeAs,
       h("button", { class: "quiet", onclick: toggleComments }, "Comments"),
       mine && ctx.instagram ? h("button", { class: "quiet", async onclick(e) {
