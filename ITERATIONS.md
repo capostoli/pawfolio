@@ -6,6 +6,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 ## Done
 
 - 001 Domain core: accounts, human and pet profiles, guardianships, friendships, derived pet friendships, 9 tests.
+- 002 Repo hygiene: LF line endings, .gitignore, MIT LICENSE
 
 ## Planned
 
