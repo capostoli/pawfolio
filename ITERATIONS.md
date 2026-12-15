@@ -13,6 +13,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 006 Seed: npm run seed builds Dave, Buck, Chris and Cornelius in a SQLite file
 - 007 Validation module: trimmed names, length limits, email format, normalized species
 - 008 Co-guardians and ownership transfer; a co-guardian's friends also befriend the pet
+- 009 Friend requests: list incoming and outgoing, decline
 
 ## Planned
 

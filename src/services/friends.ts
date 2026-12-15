@@ -56,6 +56,35 @@ export function removeFriendship(db: DB, aId: string, bId: string): void {
   if (res.changes === 0) throw new DomainError("not_found", "no friendship to remove");
 }
 
+/** `meId` declines the pending request that `requesterId` sent. The requester is not told. */
+export function declineFriendship(db: DB, meId: string, requesterId: string): void {
+  const res = db
+    .prepare("DELETE FROM friendships WHERE requester_id = ? AND addressee_id = ? AND status = 'pending'")
+    .run(requesterId, meId);
+  if (res.changes === 0) throw new DomainError("not_found", "no pending request from that person");
+}
+
+export interface PendingRequests {
+  incoming: Profile[];
+  outgoing: Profile[];
+}
+
+export function pendingRequests(db: DB, humanId: string): PendingRequests {
+  const incoming = db
+    .prepare(
+      `SELECT p.* FROM friendships f JOIN profiles p ON p.id = f.requester_id
+       WHERE f.addressee_id = ? AND f.status = 'pending' ORDER BY f.created_at DESC, p.handle`,
+    )
+    .all(humanId) as unknown as Profile[];
+  const outgoing = db
+    .prepare(
+      `SELECT p.* FROM friendships f JOIN profiles p ON p.id = f.addressee_id
+       WHERE f.requester_id = ? AND f.status = 'pending' ORDER BY f.created_at DESC, p.handle`,
+    )
+    .all(humanId) as unknown as Profile[];
+  return { incoming, outgoing };
+}
+
 export function friendsOf(db: DB, humanId: string): Profile[] {
   return db
     .prepare(
