@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type DB, transaction } from "../db.ts";
 import { DomainError } from "../errors.ts";
+import { nowIso } from "../clock.ts";
 
 export interface Profile {
   id: string;
@@ -15,10 +16,6 @@ export interface Profile {
 }
 
 const HANDLE_RE = /^[a-z0-9_]{3,30}$/i;
-
-function now(): string {
-  return new Date().toISOString();
-}
 
 function checkHandle(db: DB, handle: string): void {
   if (!HANDLE_RE.test(handle)) {
@@ -43,12 +40,12 @@ export function signUp(db: DB, input: SignUpInput): Profile {
       throw new DomainError("conflict", "email is already registered");
     }
     const accountId = randomUUID();
-    db.prepare("INSERT INTO accounts (id, email, created_at) VALUES (?, ?, ?)").run(accountId, input.email, now());
+    db.prepare("INSERT INTO accounts (id, email, created_at) VALUES (?, ?, ?)").run(accountId, input.email, nowIso());
     const id = randomUUID();
     db.prepare(
       `INSERT INTO profiles (id, kind, handle, display_name, account_id, created_at)
        VALUES (?, 'human', ?, ?, ?, ?)`,
-    ).run(id, input.handle, input.displayName, accountId, now());
+    ).run(id, input.handle, input.displayName, accountId, nowIso());
     return getProfile(db, id);
   });
 }
@@ -71,10 +68,10 @@ export function addPet(db: DB, guardianId: string, input: AddPetInput): Profile 
     db.prepare(
       `INSERT INTO profiles (id, kind, handle, display_name, species, breed, created_at)
        VALUES (?, 'pet', ?, ?, ?, ?, ?)`,
-    ).run(id, input.handle, input.displayName, input.species.trim().toLowerCase(), input.breed ?? null, now());
+    ).run(id, input.handle, input.displayName, input.species.trim().toLowerCase(), input.breed ?? null, nowIso());
     db.prepare(
       "INSERT INTO guardianships (pet_id, human_id, role, created_at) VALUES (?, ?, 'owner', ?)",
-    ).run(id, guardianId, now());
+    ).run(id, guardianId, nowIso());
     return getProfile(db, id);
   });
 }

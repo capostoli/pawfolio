@@ -1,5 +1,6 @@
 import { type DB } from "../db.ts";
 import { DomainError } from "../errors.ts";
+import { nowIso } from "../clock.ts";
 import { getProfile, type Profile } from "./profiles.ts";
 
 function requireHuman(db: DB, id: string): Profile {
@@ -29,7 +30,7 @@ export function requestFriendship(db: DB, fromId: string, toId: string): "pendin
   }
   db.prepare(
     "INSERT INTO friendships (requester_id, addressee_id, status, created_at) VALUES (?, ?, 'pending', ?)",
-  ).run(fromId, toId, new Date().toISOString());
+  ).run(fromId, toId, nowIso());
   return "pending";
 }
 
@@ -40,7 +41,7 @@ export function acceptFriendship(db: DB, meId: string, requesterId: string): voi
       `UPDATE friendships SET status = 'accepted', responded_at = ?
        WHERE requester_id = ? AND addressee_id = ? AND status = 'pending'`,
     )
-    .run(new Date().toISOString(), requesterId, meId);
+    .run(nowIso(), requesterId, meId);
   if (res.changes === 0) throw new DomainError("not_found", "no pending request from that person");
 }
 

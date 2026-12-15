@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { migrations } from "./migrations.ts";
+import { nowIso } from "./clock.ts";
 
 export type DB = DatabaseSync;
 
@@ -21,7 +22,7 @@ export function migrate(db: DB): void {
       db.exec(m.sql);
       db.prepare("INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)").run(
         m.version,
-        new Date().toISOString(),
+        nowIso(),
       );
     });
   }
