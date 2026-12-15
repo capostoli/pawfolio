@@ -1,0 +1,14 @@
+{
+  "name": "pawfolio",
+  "version": "0.1.0",
+  "description": "A social network where pets have their own profiles next to their humans.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\""
+  },
+  "license": "MIT"
+}

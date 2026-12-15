@@ -1,0 +1,110 @@
+import { type DB } from "../db.ts";
+import { DomainError } from "../errors.ts";
+import { getProfile, type Profile } from "./profiles.ts";
+
+function requireHuman(db: DB, id: string): Profile {
+  const p = getProfile(db, id);
+  if (p.kind !== "human") {
+    throw new DomainError("invalid", "pets do not send friend requests; their humans do");
+  }
+  return p;
+}
+
+/** Sends a request. If the other person already asked, this accepts it instead. */
+export function requestFriendship(db: DB, fromId: string, toId: string): "pending" | "accepted" {
+  requireHuman(db, fromId);
+  requireHuman(db, toId);
+  if (fromId === toId) throw new DomainError("invalid", "you cannot befriend yourself");
+  const existing = db
+    .prepare(
+      `SELECT requester_id, status FROM friendships
+       WHERE (requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?)`,
+    )
+    .get(fromId, toId, toId, fromId) as { requester_id: string; status: string } | undefined;
+  if (existing) {
+    if (existing.status === "accepted") throw new DomainError("conflict", "already friends");
+    if (existing.requester_id === fromId) throw new DomainError("conflict", "request already sent");
+    acceptFriendship(db, fromId, toId);
+    return "accepted";
+  }
+  db.prepare(
+    "INSERT INTO friendships (requester_id, addressee_id, status, created_at) VALUES (?, ?, 'pending', ?)",
+  ).run(fromId, toId, new Date().toISOString());
+  return "pending";
+}
+
+/** `meId` accepts the pending request that `requesterId` sent. */
+export function acceptFriendship(db: DB, meId: string, requesterId: string): void {
+  const res = db
+    .prepare(
+      `UPDATE friendships SET status = 'accepted', responded_at = ?
+       WHERE requester_id = ? AND addressee_id = ? AND status = 'pending'`,
+    )
+    .run(new Date().toISOString(), requesterId, meId);
+  if (res.changes === 0) throw new DomainError("not_found", "no pending request from that person");
+}
+
+/** Removes a friendship or a pending request in either direction. */
+export function removeFriendship(db: DB, aId: string, bId: string): void {
+  const res = db
+    .prepare(
+      `DELETE FROM friendships
+       WHERE (requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?)`,
+    )
+    .run(aId, bId, bId, aId);
+  if (res.changes === 0) throw new DomainError("not_found", "no friendship to remove");
+}
+
+export function friendsOf(db: DB, humanId: string): Profile[] {
+  return db
+    .prepare(
+      `SELECT p.* FROM friendships f
+       JOIN profiles p ON p.id = CASE WHEN f.requester_id = ? THEN f.addressee_id ELSE f.requester_id END
+       WHERE f.status = 'accepted' AND (f.requester_id = ? OR f.addressee_id = ?)
+       ORDER BY p.handle`,
+    )
+    .all(humanId, humanId, humanId) as unknown as Profile[];
+}
+
+export type PetFriendReason = "guardians_are_friends" | "housemates";
+
+export interface PetFriend {
+  pet: Profile;
+  reasons: PetFriendReason[];
+}
+
+/**
+ * Derived pet friendships. Nothing is stored: when the humans' friendship ends,
+ * the pets' friendship ends with it.
+ */
+export function petFriendsOf(db: DB, petId: string): PetFriend[] {
+  const pet = getProfile(db, petId);
+  if (pet.kind !== "pet") throw new DomainError("invalid", "not a pet profile");
+  const rows = db
+    .prepare(
+      `WITH my_guardians AS (SELECT human_id FROM guardianships WHERE pet_id = :pet),
+       friend_humans AS (
+         SELECT CASE WHEN f.requester_id = g.human_id THEN f.addressee_id ELSE f.requester_id END AS human_id
+         FROM friendships f JOIN my_guardians g
+           ON f.status = 'accepted' AND (f.requester_id = g.human_id OR f.addressee_id = g.human_id)
+       ),
+       candidates AS (
+         SELECT g.pet_id, 'guardians_are_friends' AS reason
+         FROM guardianships g JOIN friend_humans fh ON fh.human_id = g.human_id
+         UNION
+         SELECT g.pet_id, 'housemates' AS reason
+         FROM guardianships g JOIN my_guardians mg ON mg.human_id = g.human_id
+       )
+       SELECT c.pet_id, group_concat(DISTINCT c.reason) AS reasons
+       FROM candidates c
+       WHERE c.pet_id <> :pet
+       GROUP BY c.pet_id`,
+    )
+    .all({ pet: petId }) as { pet_id: string; reasons: string }[];
+  return rows
+    .map((r) => ({
+      pet: getProfile(db, r.pet_id),
+      reasons: r.reasons.split(",").sort() as PetFriendReason[],
+    }))
+    .sort((a, b) => a.pet.handle.localeCompare(b.pet.handle));
+}

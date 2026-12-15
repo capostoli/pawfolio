@@ -1,0 +1,56 @@
+export interface Migration {
+  version: number;
+  sql: string;
+}
+
+export const migrations: Migration[] = [
+  {
+    version: 1,
+    sql: `
+      CREATE TABLE accounts (
+        id TEXT PRIMARY KEY,
+        email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE profiles (
+        id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL CHECK (kind IN ('human', 'pet')),
+        handle TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        display_name TEXT NOT NULL,
+        bio TEXT NOT NULL DEFAULT '',
+        account_id TEXT REFERENCES accounts(id) ON DELETE CASCADE,
+        species TEXT,
+        breed TEXT,
+        created_at TEXT NOT NULL,
+        CHECK (
+          (kind = 'human' AND account_id IS NOT NULL AND species IS NULL) OR
+          (kind = 'pet' AND account_id IS NULL AND species IS NOT NULL)
+        )
+      );
+      CREATE UNIQUE INDEX profiles_one_human_per_account ON profiles(account_id) WHERE kind = 'human';
+
+      CREATE TABLE guardianships (
+        pet_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        human_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        role TEXT NOT NULL CHECK (role IN ('owner', 'co_guardian')),
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (pet_id, human_id)
+      );
+      CREATE INDEX guardianships_by_human ON guardianships(human_id);
+
+      CREATE TABLE friendships (
+        requester_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        addressee_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        status TEXT NOT NULL CHECK (status IN ('pending', 'accepted')),
+        created_at TEXT NOT NULL,
+        responded_at TEXT,
+        PRIMARY KEY (requester_id, addressee_id),
+        CHECK (requester_id <> addressee_id)
+      );
+      CREATE UNIQUE INDEX friendships_one_per_pair
+        ON friendships(min(requester_id, addressee_id), max(requester_id, addressee_id));
+      CREATE INDEX friendships_by_addressee ON friendships(addressee_id);
+    `,
+  },
+];
