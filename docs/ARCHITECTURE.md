@@ -20,7 +20,9 @@ Two pets are friends when at least one of these is true:
 1. **Guardians are friends.** A guardian of pet A has an accepted friendship with a guardian of pet B.
    Dave is friends with Chris, so Buck (Dave's) and Cornelius (Chris's) are friends.
 2. **Housemates.** Pets A and B share a guardian. Two of Dave's pets are friends.
-3. **Playdate link.** The guardians made an explicit pet-to-pet link (later iteration).
+3. **Playdate.** A guardian of one pet asked, a guardian of the other pet accepted.
+
+A **block** between any guardian of pet A and any guardian of pet B cancels the friendship, whatever the reason. Safety wins over the graph.
 
 The rule is computed with a query at read time. It is not copied into a table.
 Result: when Dave and Chris stop being friends, Buck and Cornelius stop being friends in the same
@@ -41,6 +43,36 @@ test/           node:test suites
 
 Runtime: Node 22.18 or later. TypeScript runs directly through Node type stripping, so there is no build step.
 Storage: SQLite through the built-in `node:sqlite`. The schema is plain SQL, so a move to Postgres is a driver change.
+
+## Posts and who sees them
+
+A post is written by a human and tags one or more of that human's pets. Every post has at least one pet and one photo or video.
+
+| Visibility | Who sees it |
+|---|---|
+| `public` | Everyone, signed-out visitors too. Not people the author blocked. |
+| `friends` (default) | The author, guardians of the tagged pets, the author's friends. |
+| `private` | The author and guardians of the tagged pets. |
+
+A hidden post returns `not_found`, never `forbidden`, so its existence does not leak.
+The same SQL predicate (`VISIBLE_SQL`) guards single reads, every feed, likes, comments and mention notifications.
+
+## Acting as a pet
+
+A human can like or comment **as one of their pets**. The row stores the pet (`profile_id`) and the human (`acted_by`).
+Chris can make Cornelius like Buck's photo; Dave sees "Cornelius liked your post".
+
+## Notifications
+
+Pet events go to every guardian of the pet. Nobody is notified about their own action or by someone they blocked.
+Types: friend request and accept, "your pets are now friends", like, comment, mention, playdate request, birthday.
+
+## Accounts and sessions
+
+- Passwords: scrypt (N=2^17, r=8, p=1), parameters stored in each hash and upgraded at sign-in.
+- Sessions: 32 random bytes, sent as a bearer token. Only a SHA-256 of the token is stored. 30-day expiry.
+- Login throttling: 5 failures per email in 15 minutes gives HTTP 429.
+- Deleting an account deletes pets that have no other guardian; a shared pet passes to its oldest co-guardian.
 
 ## Instagram (future)
 
