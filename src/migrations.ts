@@ -171,4 +171,19 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    version: 10,
+    sql: `
+      CREATE TABLE notifications (
+        id TEXT PRIMARY KEY,
+        recipient_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        type TEXT NOT NULL,
+        actor_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+        subject_id TEXT,
+        created_at TEXT NOT NULL,
+        read_at TEXT
+      );
+      CREATE INDEX notifications_inbox ON notifications(recipient_id, created_at DESC);
+    `,
+  },
 ];

@@ -3,6 +3,7 @@ import { DomainError } from "../errors.ts";
 import { nowIso } from "../clock.ts";
 import { getProfile, type Profile } from "./profiles.ts";
 import { isBlockedEitherWay } from "./blocks.ts";
+import { notify } from "./notifications.ts";
 
 function requireHuman(db: DB, id: string): Profile {
   const p = getProfile(db, id);
@@ -33,6 +34,7 @@ export function requestFriendship(db: DB, fromId: string, toId: string): "pendin
   db.prepare(
     "INSERT INTO friendships (requester_id, addressee_id, status, created_at) VALUES (?, ?, 'pending', ?)",
   ).run(fromId, toId, nowIso());
+  notify(db, [toId], "friend_request", fromId, null);
   return "pending";
 }
 
@@ -45,6 +47,25 @@ export function acceptFriendship(db: DB, meId: string, requesterId: string): voi
     )
     .run(nowIso(), requesterId, meId);
   if (res.changes === 0) throw new DomainError("not_found", "no pending request from that person");
+  notify(db, [requesterId], "friend_accepted", meId, null);
+  announceNewPetFriends(db, meId, requesterId);
+}
+
+/**
+ * Tells each side about the pets that just became friends:
+ * Dave gets "Cornelius is now friends with Buck" (actor Cornelius, subject Buck).
+ */
+function announceNewPetFriends(db: DB, aId: string, bId: string): void {
+  const pets = (h: string) =>
+    (db.prepare("SELECT pet_id FROM guardianships WHERE human_id = ?").all(h) as { pet_id: string }[]).map((r) => r.pet_id);
+  const aPets = pets(aId);
+  const bPets = pets(bId);
+  for (const ap of aPets) {
+    for (const bp of bPets) {
+      notify(db, [aId], "pet_friend", bp, ap, null);
+      notify(db, [bId], "pet_friend", ap, bp, null);
+    }
+  }
 }
 
 /** Removes a friendship or a pending request in either direction. */

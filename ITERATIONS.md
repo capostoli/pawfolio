@@ -31,6 +31,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 024 Text parsing: #hashtags and @mentions (unicode, no false hits in URLs or emails)
 - 025 Hashtag index, hashtag feed and trending public hashtags
 - 026 Profile search: handle and name, rank by exact/prefix, kind and species filters, hides blocked
+- 027 Notifications: inbox, unread count, friend request/accept, and 'your pets are now friends'
 
 ## Planned
 
