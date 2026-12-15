@@ -3,6 +3,7 @@ import { type DB, transaction } from "../db.ts";
 import { DomainError } from "../errors.ts";
 import { nowIso } from "../clock.ts";
 import * as v from "../validate.ts";
+import { parseBirthday } from "./age.ts";
 
 export interface Profile {
   id: string;
@@ -13,6 +14,8 @@ export interface Profile {
   account_id: string | null;
   species: string | null;
   breed: string | null;
+  birthday: string | null;
+  remembered_at: string | null;
   created_at: string;
 }
 
@@ -106,4 +109,42 @@ export function guardiansOf(db: DB, petId: string): Profile[] {
        WHERE g.pet_id = ? ORDER BY g.role DESC, p.handle`,
     )
     .all(petId) as unknown as Profile[];
+}
+
+/** A human edits their own profile; any guardian edits a pet's profile. */
+export function canEditProfile(db: DB, actorId: string, profileId: string): boolean {
+  if (actorId === profileId) return true;
+  return !!db.prepare("SELECT 1 FROM guardianships WHERE pet_id = ? AND human_id = ?").get(profileId, actorId);
+}
+
+export interface ProfilePatch {
+  displayName?: string;
+  bio?: string;
+  breed?: string | null;
+  birthday?: string | null;
+}
+
+export function updateProfile(db: DB, actorId: string, profileId: string, patch: ProfilePatch): Profile {
+  const profile = getProfile(db, profileId);
+  if (!canEditProfile(db, actorId, profileId)) throw new DomainError("forbidden", "you cannot edit this profile");
+  const next = {
+    display_name: patch.displayName === undefined ? profile.display_name : v.text("display name", patch.displayName, { min: 1, max: 60 }),
+    bio: patch.bio === undefined ? profile.bio : v.text("bio", patch.bio, { max: 300 }),
+    breed: profile.breed,
+    birthday: profile.birthday,
+  };
+  if (profile.kind === "pet") {
+    if (patch.breed !== undefined) next.breed = v.optionalText("breed", patch.breed, 60);
+    if (patch.birthday !== undefined) next.birthday = patch.birthday === null ? null : parseBirthday(patch.birthday);
+  } else if (patch.breed !== undefined || patch.birthday !== undefined) {
+    throw new DomainError("invalid", "breed and birthday are for pet profiles");
+  }
+  db.prepare("UPDATE profiles SET display_name = ?, bio = ?, breed = ?, birthday = ? WHERE id = ?").run(
+    next.display_name,
+    next.bio,
+    next.breed,
+    next.birthday,
+    profileId,
+  );
+  return getProfile(db, profileId);
 }

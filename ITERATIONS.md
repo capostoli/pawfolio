@@ -19,6 +19,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 012 Playdates: explicit pet-to-pet links for pets whose humans are not friends
 - 013 Explain pet friendships in words: which humans are friends, shared home, playdate
 - 014 Pet birthdays: schema columns, date validation, age in years and months, leap-day rule
+- 015 Profile editing: self for humans, any guardian for pets; bio, breed, birthday
 
 ## Planned
 
