@@ -22,6 +22,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 015 Profile editing: self for humans, any guardian for pets; bio, breed, birthday
 - 016 Memorial profiles: owner marks a pet as remembered; profile and friendships stay
 - 017 Follows: one-way follows of human or pet profiles, counts, block cleanup
+- 018 Posts: humans post photos and videos for their pets, with visibility and alt text
 
 ## Planned
 

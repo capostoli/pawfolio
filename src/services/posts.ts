@@ -1,0 +1,115 @@
+import { randomUUID } from "node:crypto";
+import { type DB, transaction } from "../db.ts";
+import { DomainError } from "../errors.ts";
+import { nowIso } from "../clock.ts";
+import * as v from "../validate.ts";
+import { getProfile, type Profile } from "./profiles.ts";
+import { roleOf } from "./guardians.ts";
+
+export const VISIBILITIES = ["public", "friends", "private"] as const;
+export type Visibility = (typeof VISIBILITIES)[number];
+
+export interface MediaInput {
+  kind: "image" | "video";
+  url: string;
+  alt?: string;
+}
+
+export interface Media {
+  position: number;
+  kind: "image" | "video";
+  url: string;
+  alt: string;
+}
+
+export interface Post {
+  id: string;
+  author: Profile;
+  caption: string;
+  visibility: Visibility;
+  pets: Profile[];
+  media: Media[];
+  created_at: string;
+  edited_at: string | null;
+}
+
+export interface CreatePostInput {
+  caption?: string;
+  visibility?: Visibility;
+  petIds: string[];
+  media: MediaInput[];
+}
+
+const MAX_MEDIA = 10;
+
+function checkUrl(url: unknown): string {
+  const u = v.text("media url", url, { min: 1, max: 2048 });
+  if (u.startsWith("/uploads/")) return u;
+  let parsed: URL;
+  try {
+    parsed = new URL(u);
+  } catch {
+    throw new DomainError("invalid", "media url is not valid");
+  }
+  if (parsed.protocol !== "https:") throw new DomainError("invalid", "media url must use https");
+  return u;
+}
+
+/**
+ * A human posts about one or more of their pets. Every post is about at least
+ * one pet: that is what makes this a pet network.
+ */
+export function createPost(db: DB, authorId: string, input: CreatePostInput): Post {
+  return transaction(db, () => {
+    if (getProfile(db, authorId).kind !== "human") throw new DomainError("invalid", "humans write posts for their pets");
+    const petIds = [...new Set(input.petIds)];
+    if (petIds.length === 0) throw new DomainError("invalid", "tag at least one pet");
+    for (const petId of petIds) {
+      if (!roleOf(db, petId, authorId)) throw new DomainError("forbidden", "you can only post for your own pets");
+    }
+    if (input.media.length === 0) throw new DomainError("invalid", "add at least one photo or video");
+    if (input.media.length > MAX_MEDIA) throw new DomainError("invalid", `at most ${MAX_MEDIA} photos or videos`);
+    const caption = v.text("caption", input.caption ?? "", { max: 2200 });
+    const visibility = v.oneOf("visibility", input.visibility ?? "friends", VISIBILITIES);
+    const id = randomUUID();
+    db.prepare("INSERT INTO posts (id, author_id, caption, visibility, created_at) VALUES (?, ?, ?, ?, ?)").run(
+      id,
+      authorId,
+      caption,
+      visibility,
+      nowIso(),
+    );
+    const tag = db.prepare("INSERT INTO post_pets (post_id, pet_id) VALUES (?, ?)");
+    for (const petId of petIds) tag.run(id, petId);
+    const addMedia = db.prepare("INSERT INTO post_media (post_id, position, kind, url, alt) VALUES (?, ?, ?, ?, ?)");
+    input.media.forEach((m, i) => {
+      addMedia.run(id, i, v.oneOf("media kind", m.kind, ["image", "video"] as const), checkUrl(m.url), v.text("alt text", m.alt ?? "", { max: 500 }));
+    });
+    return getPost(db, id);
+  });
+}
+
+export function getPost(db: DB, id: string): Post {
+  const row = db.prepare("SELECT * FROM posts WHERE id = ?").get(id) as
+    | { id: string; author_id: string; caption: string; visibility: Visibility; created_at: string; edited_at: string | null }
+    | undefined;
+  if (!row) throw new DomainError("not_found", "post not found");
+  const pets = db
+    .prepare(
+      "SELECT p.* FROM post_pets pp JOIN profiles p ON p.id = pp.pet_id WHERE pp.post_id = ? ORDER BY p.handle",
+    )
+    .all(id) as unknown as Profile[];
+  const media = db
+    .prepare("SELECT position, kind, url, alt FROM post_media WHERE post_id = ? ORDER BY position")
+    .all(id) as unknown as Media[];
+  return {
+    id: row.id,
+    author: getProfile(db, row.author_id),
+    caption: row.caption,
+    visibility: row.visibility,
+    pets,
+    media,
+    created_at: row.created_at,
+    edited_at: row.edited_at,
+  };
+}

@@ -103,4 +103,35 @@ export const migrations: Migration[] = [
       CREATE INDEX follows_by_followee ON follows(followee_id);
     `,
   },
+  {
+    version: 6,
+    sql: `
+      CREATE TABLE posts (
+        id TEXT PRIMARY KEY,
+        author_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        caption TEXT NOT NULL DEFAULT '',
+        visibility TEXT NOT NULL CHECK (visibility IN ('public', 'friends', 'private')),
+        created_at TEXT NOT NULL,
+        edited_at TEXT
+      );
+      CREATE INDEX posts_by_author ON posts(author_id, created_at DESC);
+      CREATE INDEX posts_by_time ON posts(created_at DESC, id DESC);
+
+      CREATE TABLE post_pets (
+        post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        pet_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        PRIMARY KEY (post_id, pet_id)
+      );
+      CREATE INDEX post_pets_by_pet ON post_pets(pet_id);
+
+      CREATE TABLE post_media (
+        post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        position INTEGER NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('image', 'video')),
+        url TEXT NOT NULL,
+        alt TEXT NOT NULL DEFAULT '',
+        PRIMARY KEY (post_id, position)
+      );
+    `,
+  },
 ];
