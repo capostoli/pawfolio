@@ -5,6 +5,7 @@ import { readJson, Router, sendJson, type Ctx } from "./router.ts";
 import { authRoutes } from "./routes/auth.ts";
 import { profileRoutes } from "./routes/profiles.ts";
 import { socialRoutes } from "./routes/social.ts";
+import { contentRoutes } from "./routes/content.ts";
 
 export interface App {
   server: Server;
@@ -20,6 +21,7 @@ export function createApp(db: DB): App {
   authRoutes(router, db);
   profileRoutes(router, db);
   socialRoutes(router, db);
+  contentRoutes(router, db);
 
   const server = createServer(async (req, res) => {
     try {
