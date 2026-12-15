@@ -24,3 +24,12 @@ API reference and a curl walk-through: [docs/API.md](docs/API.md).
 ## License
 
 MIT
+
+## Docker
+
+```sh
+docker build -t pawfolio .
+docker run -p 3000:3000 -v pawfolio-data:/data pawfolio
+```
+
+The database and uploads live in the `/data` volume.

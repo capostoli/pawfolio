@@ -14,3 +14,13 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t pawfolio .
+      - name: container answers /health
+        run: |
+          docker run -d --name pf -p 3000:3000 pawfolio
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:3000/health && exit 0; sleep 1; done
+          docker logs pf; exit 1

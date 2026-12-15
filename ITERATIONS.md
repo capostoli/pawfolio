@@ -87,6 +87,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 080 Fix text encoding: remove BOMs, repair double-encoded separators, add an encoding guard test; phone layout for the top bar
 - 081 Fix phone layout: post photos run edge to edge in their card again
 - 082 Liked state: API returns which of me and my pets liked a post; web like button toggles and shows it
+- 083 Docker: small Node 22 image, non-root, /data volume, health check; CI builds it and checks /health
 
 ## Planned
 
