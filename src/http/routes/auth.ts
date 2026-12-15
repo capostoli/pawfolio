@@ -2,6 +2,7 @@ import { type DB } from "../../db.ts";
 import { DomainError } from "../../errors.ts";
 import { authenticate, changePassword, listSessions, login, logout, logoutEverywhere, register, revokeSession } from "../../auth/sessions.ts";
 import { deleteAccount } from "../../services/accounts.ts";
+import { exportAccount } from "../../services/export.ts";
 import { profileOut } from "../serialize.ts";
 import type { Ctx, Router } from "../router.ts";
 
@@ -64,6 +65,11 @@ export function authRoutes(r: Router, db: DB): void {
     const me = requireUser(db, ctx);
     const b = body(ctx);
     changePassword(db, accountOf(db, me), b.oldPassword as string, b.newPassword as string, ctx.token!);
+  });
+  r.get("/me/export", (ctx) => {
+    const me = requireUser(db, ctx);
+    ctx.res.setHeader("content-disposition", "attachment; filename=\"pawfolio-export.json\"");
+    return exportAccount(db, me);
   });
   r.get("/me/sessions", (ctx) => {
     const me = requireUser(db, ctx);
