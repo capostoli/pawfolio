@@ -35,6 +35,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 028 Like and comment notifications to the author and the tagged pets' guardians, no self-notify
 - 029 Mention notifications in captions and comments; only people who can see the post are told
 - 030 Birthday job: tells guardians and pet friends' guardians, once per day, skips memorials
+- 031 Playdate notifications: request to the other pet's guardians, acceptance back to the requester
 
 ## Planned
 

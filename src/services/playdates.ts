@@ -3,6 +3,7 @@ import { DomainError } from "../errors.ts";
 import { nowIso } from "../clock.ts";
 import { getProfile } from "./profiles.ts";
 import { requireGuardian } from "./guardians.ts";
+import { inboxOwners, notify } from "./notifications.ts";
 
 /**
  * A playdate link is an explicit pet friendship, for pets whose humans are not
@@ -29,6 +30,7 @@ export function requestPlaydate(db: DB, humanId: string, fromPetId: string, toPe
     `INSERT INTO playdates (from_pet_id, to_pet_id, requested_by, status, created_at)
      VALUES (?, ?, ?, 'pending', ?)`,
   ).run(fromPetId, toPetId, humanId, nowIso());
+  notify(db, inboxOwners(db, toPetId), "playdate_request", fromPetId, toPetId, humanId);
   return "pending";
 }
 
@@ -41,6 +43,7 @@ export function acceptPlaydate(db: DB, humanId: string, myPetId: string, otherPe
     )
     .run(otherPetId, myPetId);
   if (res.changes === 0) throw new DomainError("not_found", "no pending playdate request");
+  notify(db, inboxOwners(db, otherPetId), "pet_friend", myPetId, otherPetId, humanId);
 }
 
 /** A guardian of either pet ends the link. */

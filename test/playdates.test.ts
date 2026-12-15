@@ -5,6 +5,7 @@ import { addPet, signUp } from "../src/services/profiles.ts";
 import { petFriendsOf } from "../src/services/friends.ts";
 import { acceptPlaydate, endPlaydate, requestPlaydate } from "../src/services/playdates.ts";
 import { block } from "../src/services/blocks.ts";
+import { inbox } from "../src/services/notifications.ts";
 
 function world() {
   const db = openDb();
@@ -38,4 +39,12 @@ test("crossing requests auto-accept, and a block cancels the playdate friendship
   assert.equal(requestPlaydate(db, pat.id, rex.id, buck.id), "accepted");
   block(db, pat.id, dave.id);
   assert.deepEqual(petFriendsOf(db, buck.id), []);
+});
+
+test("playdate request and acceptance notify the other pet's guardians", () => {
+  const { db, dave, pat, buck, rex } = world();
+  requestPlaydate(db, dave.id, buck.id, rex.id);
+  assert.deepEqual(inbox(db, pat.id).map((n) => [n.type, n.actor?.handle]), [["playdate_request", "buck"]]);
+  acceptPlaydate(db, pat.id, rex.id, buck.id);
+  assert.deepEqual(inbox(db, dave.id).map((n) => [n.type, n.actor?.handle]), [["pet_friend", "rex"]]);
 });
