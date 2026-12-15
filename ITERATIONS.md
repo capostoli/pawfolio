@@ -97,6 +97,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 090 Request ids: x-request-id on every response, in the log line, and in 500 error bodies
 - 091 Home feed includes posts about my pets' playdate friends, still behind visibility rules
 - 092 Playdate button only offers my pets that are not already friends with the pet; profile view lists them
+- 093 Backups: npm run backup takes a consistent VACUUM INTO copy while the server runs
 
 ## Planned
 
