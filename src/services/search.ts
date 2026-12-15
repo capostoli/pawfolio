@@ -1,5 +1,6 @@
 import { type DB } from "../db.ts";
 import { type Profile } from "./profiles.ts";
+import { normalizeSpecies } from "../species.ts";
 
 export interface SearchOpts {
   kind?: "human" | "pet";
@@ -41,7 +42,7 @@ export function searchProfiles(db: DB, viewerId: string | null, query: string, o
       anywhere: `%${e}%`,
       exact: q,
       kind: opts.kind ?? null,
-      species: opts.species?.toLowerCase() ?? null,
+      species: opts.species ? normalizeSpecies(opts.species) : null,
       viewer: viewerId ?? "",
       limit,
     }) as unknown as Profile[];

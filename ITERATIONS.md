@@ -38,6 +38,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 031 Playdate notifications: request to the other pet's guardians, acceptance back to the requester
 - 032 Account deletion: cascades content, deletes solo pets, hands shared pets to a co-guardian
 - 033 Handle renames: old handles redirect and stay reserved for 30 days
+- 034 Species catalog: aliases (puppy, gecko, bunny) map to one species for pets and search
 
 ## Planned
 

@@ -4,6 +4,7 @@ import { DomainError } from "../errors.ts";
 import { nowIso } from "../clock.ts";
 import * as v from "../validate.ts";
 import { parseBirthday } from "./age.ts";
+import { normalizeSpecies } from "../species.ts";
 
 export interface Profile {
   id: string;
@@ -74,7 +75,7 @@ export function addPet(db: DB, guardianId: string, input: AddPetInput): Profile 
     if (guardian.kind !== "human") throw new DomainError("invalid", "only humans can own pets");
     const handle = checkHandle(db, input.handle);
     const displayName = v.text("display name", input.displayName, { min: 1, max: 60 });
-    const species = v.text("species", input.species, { min: 1, max: 40 }).toLowerCase();
+    const species = normalizeSpecies(v.text("species", input.species, { min: 1, max: 40 }));
     const breed = v.optionalText("breed", input.breed, 60);
     const id = randomUUID();
     db.prepare(
