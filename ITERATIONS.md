@@ -100,6 +100,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 093 Backups: npm run backup takes a consistent VACUUM INTO copy while the server runs
 - 094 Security headers on every response (frame deny, referrer policy); HSTS when the public URL is https
 - 095 SECURITY.md: how each risk is handled, with file references, and the known gaps
+- 096 ROADMAP.md: what is done, open points, next work in order, and deviations from the original request
 
 ## Planned
 
