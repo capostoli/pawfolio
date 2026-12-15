@@ -30,6 +30,12 @@ export function block(db: DB, blockerId: string, blockedId: string): void {
       `DELETE FROM friendships
        WHERE (requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?)`,
     ).run(blockerId, blockedId, blockedId, blockerId);
+    // Remove follows between the two humans and between each human and the other's pets.
+    db.prepare(
+      `DELETE FROM follows
+       WHERE (follower_id = :a AND (followee_id = :b OR followee_id IN (SELECT pet_id FROM guardianships WHERE human_id = :b)))
+          OR (follower_id = :b AND (followee_id = :a OR followee_id IN (SELECT pet_id FROM guardianships WHERE human_id = :a)))`,
+    ).run({ a: blockerId, b: blockedId });
   });
 }
 

@@ -90,4 +90,17 @@ export const migrations: Migration[] = [
       ALTER TABLE profiles ADD COLUMN remembered_at TEXT;
     `,
   },
+  {
+    version: 5,
+    sql: `
+      CREATE TABLE follows (
+        follower_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        followee_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (follower_id, followee_id),
+        CHECK (follower_id <> followee_id)
+      );
+      CREATE INDEX follows_by_followee ON follows(followee_id);
+    `,
+  },
 ];
