@@ -76,6 +76,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 069 Web profiles: human and pet pages, age, family, pet friends with reasons, friend/follow buttons, add-pet form
 - 070 Demo seed: passwords, bios, birthdays, posts with generated PNG pictures, a like and comment from Cornelius
 - 071 Fix: the hidden attribute now wins over button and block display rules (pager button, comment panel)
+- 072 Web edit profile: name, handle, bio, breed, birthday; co-guardians; memorial switch for owners
 
 ## Planned
 

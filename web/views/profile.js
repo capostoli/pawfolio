@@ -1,4 +1,4 @@
-import { del, get, post } from "../api.js";
+import { del, get, patch, post } from "../api.js";
 import { field, form, h, handleLink, initial, link, mount } from "../ui.js";
 import { pager } from "./posts.js";
 
@@ -53,7 +53,7 @@ export async function profileView(main, ctx, handle) {
   const p = v.profile;
   const isPet = p.kind === "pet";
   const facts = isPet
-    ? [p.species, p.breed, ageText(v.age), p.remembered ? "In loving memory" : null].filter(Boolean).join(" · ")
+    ? [p.species, p.breed, ageText(v.age), p.remembered ? "In loving memory" : null].filter(Boolean).join(" Â· ")
     : null;
 
   const friends = h("section", { class: "card" }, h("h2", {}, isPet ? "Pet friends" : "Friends"), h("p", { class: "muted" }, "Loading..."));
@@ -80,7 +80,7 @@ export async function profileView(main, ctx, handle) {
         h("span", { class: `avatar big ${p.kind}`, "aria-hidden": "true" }, p.displayName.slice(0, 1).toUpperCase()),
         h("div", {},
           h("h1", {}, p.displayName),
-          h("p", { class: "muted" }, `@${p.handle}`, facts ? ` · ${facts}` : ""),
+          h("p", { class: "muted" }, `@${p.handle}`, facts ? ` Â· ${facts}` : ""),
           v.instagram ? h("p", { class: "small" }, "Instagram: ", h("a", { href: v.instagram.url, rel: "noopener", target: "_blank" }, `@${v.instagram.username}`)) : null)),
       p.bio ? h("p", { class: "bio" }, p.bio) : null,
       h("dl", { class: "stats" },
@@ -115,4 +115,53 @@ export function newPetView(main, ctx) {
       const pet = await post("/pets", { ...v, breed: v.breed || undefined, birthday: v.birthday || undefined });
       location.hash = `#/@${enc(pet.handle)}`;
     })));
+}
+
+export async function editProfileView(main, ctx, handle) {
+  if (!ctx.me) return (location.hash = "#/signin");
+  const v = await get(`/profiles/${enc(handle)}`);
+  if (!v.viewer.canEdit) throw new Error("You cannot edit this profile.");
+  const p = v.profile;
+  const isPet = p.kind === "pet";
+  const isOwner = isPet && v.family[0]?.id === ctx.me.id;
+  mount(main,
+    h("section", { class: "card narrow" },
+      h("h1", {}, `Edit @${p.handle}`),
+      form([
+        field("Name", "displayName", { required: true, maxlength: 60, value: p.displayName }),
+        field("Handle", "handle", { required: true, pattern: "[A-Za-z0-9_]{3,30}", value: p.handle }),
+        field("Bio", "bio", { multiline: true, maxlength: 300 }),
+        isPet ? field("Breed", "breed", { maxlength: 60, value: p.breed ?? "" }) : null,
+        isPet ? field("Birthday", "birthday", { type: "date", value: p.birthday ?? "" }) : null,
+      ], "Save", async (vals) => {
+        const body = { displayName: vals.displayName, bio: vals.bio, handle: vals.handle };
+        if (isPet) Object.assign(body, { breed: vals.breed || null, birthday: vals.birthday || null });
+        const saved = await patch(`/profiles/${enc(p.handle)}`, body);
+        location.hash = `#/@${enc(saved.handle)}`;
+      })),
+    isPet ? guardiansCard(p, v, ctx, isOwner) : null,
+    isPet && isOwner ? h("section", { class: "card narrow" },
+      h("h2", {}, "Memorial"),
+      h("p", { class: "muted" }, "If your pet has died, the profile can stay as a memorial. Posts and friends stay. Birthday reminders stop."),
+      h("button", { class: "quiet", async onclick() {
+        await (p.remembered ? del(`/pets/${enc(p.handle)}/memorial`) : post(`/pets/${enc(p.handle)}/memorial`));
+        location.hash = `#/@${enc(p.handle)}`;
+      } }, p.remembered ? "Undo memorial" : "Make this a memorial")) : null,
+  );
+  main.querySelector("textarea[name=bio]").value = p.bio;
+}
+
+function guardiansCard(p, v, ctx, isOwner) {
+  return h("section", { class: "card narrow" },
+    h("h2", {}, "Family"),
+    h("p", { class: "muted" }, "Co-guardians can post for this pet. Their friends' pets become this pet's friends too."),
+    h("ul", { class: "people" }, v.family.map((g, i) => h("li", {}, initial(g), handleLink(g.handle), i === 0 ? h("span", { class: "muted small" }, " owner") : null,
+      isOwner && g.id !== ctx.me.id ? h("button", { class: "quiet small", async onclick() {
+        await del(`/pets/${enc(p.handle)}/guardians/${enc(g.handle)}`);
+        ctx.rerender();
+      } }, "Remove") : null))),
+    isOwner ? form([field("Add a co-guardian by handle", "handle", { required: true, placeholder: "sara" })], "Add", async (vals) => {
+      await post(`/pets/${enc(p.handle)}/guardians`, { handle: vals.handle.replace(/^@/, "") });
+      ctx.rerender();
+    }) : null);
 }
