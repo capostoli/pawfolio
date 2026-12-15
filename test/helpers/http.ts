@@ -1,6 +1,6 @@
 import type { AddressInfo } from "node:net";
 import { openDb, type DB } from "../../src/db.ts";
-import { createApp, type App } from "../../src/http/app.ts";
+import { createApp, type App, type AppOptions } from "../../src/http/app.ts";
 
 export interface TestServer {
   db: DB;
@@ -10,8 +10,8 @@ export interface TestServer {
   close: () => Promise<void>;
 }
 
-export async function startServer(db: DB = openDb()): Promise<TestServer> {
-  const app = createApp(db);
+export async function startServer(db: DB = openDb(), opts: AppOptions = {}): Promise<TestServer> {
+  const app = createApp(db, opts);
   await new Promise<void>((r) => app.server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
   return {

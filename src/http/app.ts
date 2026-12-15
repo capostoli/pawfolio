@@ -2,6 +2,7 @@ import { createServer, type Server } from "node:http";
 import { type DB } from "../db.ts";
 import { DomainError } from "../errors.ts";
 import { readJson, Router, sendJson, type Ctx } from "./router.ts";
+import { RateLimiter } from "./ratelimit.ts";
 import { authRoutes } from "./routes/auth.ts";
 import { profileRoutes } from "./routes/profiles.ts";
 import { socialRoutes } from "./routes/social.ts";
@@ -13,8 +14,16 @@ export interface App {
   router: Router;
 }
 
-export function createApp(db: DB): App {
+export interface AppOptions {
+  /** Requests per minute per client IP for reads, and for writes (POST, PATCH, DELETE). */
+  readsPerMinute?: number;
+  writesPerMinute?: number;
+}
+
+export function createApp(db: DB, opts: AppOptions = {}): App {
   const router = new Router();
+  const reads = new RateLimiter(opts.readsPerMinute ?? 300, opts.readsPerMinute ?? 300);
+  const writes = new RateLimiter(opts.writesPerMinute ?? 60, opts.writesPerMinute ?? 60);
   router.get("/health", () => {
     db.prepare("SELECT 1").get();
     return { ok: true };
@@ -28,6 +37,8 @@ export function createApp(db: DB): App {
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? "/", "http://localhost");
+      const ip = req.socket.remoteAddress ?? "unknown";
+      (req.method === "GET" || req.method === "HEAD" ? reads : writes).take(ip);
       const found = router.match(req.method ?? "GET", url.pathname);
       if (found === null) throw new DomainError("not_found", "no such endpoint");
       if (found === "method_not_allowed") {
@@ -44,6 +55,7 @@ export function createApp(db: DB): App {
       }
     } catch (err) {
       if (err instanceof DomainError) {
+        if (err.code === "rate_limited") res.setHeader("retry-after", "60");
         sendJson(res, err.status, { error: { code: err.code, message: err.message } });
       } else {
         console.error(err);
