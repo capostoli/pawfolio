@@ -10,6 +10,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 003 CI: GitHub Actions runs npm test on Node 22 for every push and PR
 - 004 Typecheck: strict tsc (no emit) in npm run check and in CI
 - 005 Clock module: every timestamp goes through src/clock.ts so tests can fix time
+- 006 Seed: npm run seed builds Dave, Buck, Chris and Cornelius in a SQLite file
 
 ## Planned
 
