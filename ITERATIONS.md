@@ -57,6 +57,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 050 OpenAPI 3.1 document at /openapi.json, generated from the route table
 - 051 Media uploads: raw-body upload, magic-byte type check, 15 MB cap, safe file names, immutable serving
 - 052 API docs: error table, curl walk-through of the founding story, routes by area
+- 053 SecretBox: AES-256-GCM for tokens at rest, ready for Instagram access tokens
 
 ## Planned
 

@@ -1,4 +1,4 @@
-# Pawfolio
+﻿# Pawfolio
 
 A social network for pets and their humans. Think Instagram, where Buck the labrador has his own profile next to Dave's.
 
@@ -10,7 +10,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and [ITERATIONS.
 
 ## Run
 
-Needs Node 22.18 or later. No dependencies to install.
+Needs Node 22.18 or later. No runtime dependencies.
 
 ```sh
 npm install      # dev tools only (TypeScript for the typecheck)
