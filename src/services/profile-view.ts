@@ -26,6 +26,8 @@ export interface ProfileView {
     canEdit: boolean;
     /** For a pet: why the viewer's pets are friends with it. */
     petFriendReasons: string[];
+    /** For a pet: handles of the viewer's pets that are already its friends. */
+    myPetsAlreadyFriends: string[];
   };
 }
 
@@ -53,10 +55,14 @@ export function profileView(db: DB, viewerId: string | null, profileId: string):
       !!viewerId &&
       (viewerId === profileId || !!db.prepare("SELECT 1 FROM guardianships WHERE pet_id = ? AND human_id = ?").get(profileId, viewerId)),
     petFriendReasons: [] as string[],
+    myPetsAlreadyFriends: [] as string[],
   };
   if (isPet && viewerId) {
     for (const myPet of petsOf(db, viewerId)) {
-      if (myPet.id !== profileId) viewer.petFriendReasons.push(...explainPetFriendship(db, myPet.id, profileId));
+      if (myPet.id === profileId) continue;
+      const why = explainPetFriendship(db, myPet.id, profileId);
+      viewer.petFriendReasons.push(...why);
+      if (why.length) viewer.myPetsAlreadyFriends.push(myPet.handle);
     }
   }
   return {

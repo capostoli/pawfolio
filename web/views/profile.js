@@ -197,8 +197,10 @@ function instagramCard(p, v) {
 }
 /** On another pet's page: ask for a playdate for one of my pets. */
 function playdateButton(v, ctx) {
-  if (!ctx.me || v.profile.kind !== "pet" || v.viewer.canEdit || !ctx.myPets.length) return null;
-  const mine = h("select", { "aria-label": "Which of your pets" }, ctx.myPets.map((p) => h("option", { value: p.handle }, p.displayName)));
+  if (!ctx.me || v.profile.kind !== "pet" || v.viewer.canEdit) return null;
+  const candidates = ctx.myPets.filter((p) => !v.viewer.myPetsAlreadyFriends.includes(p.handle));
+  if (!candidates.length) return null;
+  const mine = h("select", { "aria-label": "Which of your pets" }, candidates.map((p) => h("option", { value: p.handle }, p.displayName)));
   const btn = h("button", { class: "quiet", async onclick() {
     btn.disabled = true;
     try {
@@ -208,5 +210,5 @@ function playdateButton(v, ctx) {
       btn.textContent = err.message;
     }
   } }, "Ask for a playdate");
-  return h("span", { class: "row start" }, ctx.myPets.length > 1 ? mine : null, btn);
+  return h("span", { class: "row start" }, candidates.length > 1 ? mine : null, btn);
 }

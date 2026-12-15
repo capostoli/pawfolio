@@ -96,6 +96,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 089 Playdates in the web client: ask from a pet's page, accept from the inbox; API lists incoming requests
 - 090 Request ids: x-request-id on every response, in the log line, and in 500 error bodies
 - 091 Home feed includes posts about my pets' playdate friends, still behind visibility rules
+- 092 Playdate button only offers my pets that are not already friends with the pet; profile view lists them
 
 ## Planned
 

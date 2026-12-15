@@ -31,6 +31,7 @@ test("Buck's profile page as Chris sees it", (t) => {
     following: true,
     canEdit: false,
     petFriendReasons: ["@chris and @dave are friends"],
+    myPetsAlreadyFriends: ["cornelius"],
   });
   assert.equal(profileView(db, w.dave.id, w.buck.id).viewer.canEdit, true);
   assert.equal(profileView(db, w.chris.id, w.dave.id).viewer.relationship, "friend");
