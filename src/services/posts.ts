@@ -40,6 +40,10 @@ export interface CreatePostInput {
   visibility?: Visibility;
   petIds: string[];
   media: MediaInput[];
+  /** For imports only: keep the original time of an Instagram post. */
+  createdAt?: string;
+  /** For imports only: do not send mention notifications for old captions. */
+  silent?: boolean;
 }
 
 const MAX_MEDIA = 10;
@@ -79,7 +83,7 @@ export function createPost(db: DB, authorId: string, input: CreatePostInput): Po
       authorId,
       caption,
       visibility,
-      nowIso(),
+      input.createdAt ?? nowIso(),
     );
     indexHashtags(db, id, caption);
     const tag = db.prepare("INSERT INTO post_pets (post_id, pet_id) VALUES (?, ?)");
@@ -88,7 +92,7 @@ export function createPost(db: DB, authorId: string, input: CreatePostInput): Po
     input.media.forEach((m, i) => {
       addMedia.run(id, i, v.oneOf("media kind", m.kind, ["image", "video"] as const), checkUrl(m.url), v.text("alt text", m.alt ?? "", { max: 500 }));
     });
-    notifyMentions(db, caption, id, authorId, authorId);
+    if (!input.silent) notifyMentions(db, caption, id, authorId, authorId);
     return getPost(db, id);
   });
 }

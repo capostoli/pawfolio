@@ -62,6 +62,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 055 Instagram client, media half: paged media list, container create/status, publish
 - 056 Instagram connect: link a pet's own Instagram, single-use state bound to the human, encrypted 60-day token
 - 057 Instagram token refresh job: renews tokens within 10 days of expiry, one reconnect notice when revoked
+- 058 Instagram import: copies a pet's posts and carousels into local storage, once each, original times, no mention spam
 
 ## Planned
 

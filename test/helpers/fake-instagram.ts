@@ -21,6 +21,7 @@ export function fakeInstagram(routes: Record<string, (c: Call) => [number, unkno
     const h = routes[key];
     if (!h) throw new Error(`fake instagram: no route for ${key}`);
     const [status, json] = h(call);
+    if (Buffer.isBuffer(json)) return new Response(new Uint8Array(json), { status });
     return new Response(JSON.stringify(json), { status, headers: { "content-type": "application/json" } });
   };
   return { fetch: fetchImpl, calls };
