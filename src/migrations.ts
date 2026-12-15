@@ -221,4 +221,45 @@ export const migrations: Migration[] = [
       CREATE INDEX login_failures_by_email ON login_failures(email, at);
     `,
   },
+  {
+    version: 14,
+    sql: `
+      CREATE TABLE external_accounts (
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        provider TEXT NOT NULL CHECK (provider IN ('instagram')),
+        external_user_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        token_sealed TEXT NOT NULL,
+        token_expires_at TEXT NOT NULL,
+        connected_by TEXT REFERENCES profiles(id) ON DELETE SET NULL,
+        created_at TEXT NOT NULL,
+        last_synced_at TEXT,
+        import_cursor TEXT,
+        PRIMARY KEY (profile_id, provider),
+        UNIQUE (provider, external_user_id)
+      );
+      CREATE TABLE oauth_states (
+        state TEXT PRIMARY KEY,
+        provider TEXT NOT NULL,
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        human_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        expires_at TEXT NOT NULL
+      );
+      CREATE TABLE imported_media (
+        provider TEXT NOT NULL,
+        external_media_id TEXT NOT NULL,
+        post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        PRIMARY KEY (provider, external_media_id)
+      );
+      CREATE TABLE cross_posts (
+        post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        provider TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('pending', 'published', 'failed')),
+        external_media_id TEXT,
+        error TEXT,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (post_id, provider)
+      );
+    `,
+  },
 ];
