@@ -92,6 +92,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 085 Data export: GET /me/export gives a person all their data, including actions taken as their pets
 - 086 Reports: report a post (spam, harassment, animal harm...), it leaves your feeds, moderation queue puts animal harm first
 - 087 Web settings: signed-in devices, change password, download my data, delete account with handle confirmation
+- 088 Web report menu on other people's posts; the post is hidden for the reporter at once
 
 ## Planned
 

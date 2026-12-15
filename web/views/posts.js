@@ -103,7 +103,8 @@ export function postCard(p, ctx) {
         handleLink(p.author.handle), " with ",
         p.pets.map((pet, i) => [i ? ", " : "", handleLink(pet.handle)]),
         h("div", { class: "muted small" }, timeAgo(p.createdAt), " · ", p.visibility, p.editedAt ? " · edited" : "")),
-      mine ? h("button", { class: "quiet small", async onclick() { if (confirm("Delete this post?")) { await del(`/posts/${p.id}`); ctx.rerender(); } } }, "Delete") : null),
+      mine ? h("button", { class: "quiet small", async onclick() { if (confirm("Delete this post?")) { await del(`/posts/${p.id}`); ctx.rerender(); } } }, "Delete") : null,
+      me && !mine ? reportMenu(p) : null),
     h("div", { class: "media" },
       p.media.map((m) =>
         m.kind === "video"
@@ -144,4 +145,25 @@ export function pager(load, ctx, emptyText) {
 
 export async function uploadFile(file) {
   return api("POST", "/uploads", file);
+}
+
+const REASONS = [
+  ["spam", "Spam"],
+  ["harassment", "Harassment"],
+  ["animal_harm", "An animal may be in danger"],
+  ["not_a_pet", "Not about a pet"],
+  ["other", "Something else"],
+];
+
+/** A small "Report" menu. The post disappears for the reporter at once. */
+function reportMenu(p) {
+  const select = h("select", { class: "as", "aria-label": "Report this post" },
+    h("option", { value: "" }, "Report"),
+    REASONS.map(([v, label]) => h("option", { value: v }, label)));
+  select.addEventListener("change", async () => {
+    if (!select.value) return;
+    await post(`/posts/${p.id}/reports`, { reason: select.value });
+    select.closest("article")?.replaceWith(h("p", { class: "empty" }, "Thanks. We hid this post for you and a moderator will look at it."));
+  });
+  return select;
 }
