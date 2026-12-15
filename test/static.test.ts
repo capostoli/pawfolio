@@ -10,6 +10,7 @@ test("serves the web client with a strict CSP and never leaves web/", async (t) 
   assert.match(home.headers.get("content-type") ?? "", /text\/html/);
   assert.match(home.headers.get("content-security-policy") ?? "", /script-src 'self'/);
   assert.match(await home.text(), /Pawfolio/);
+  assert.match((await fetch(s.base + "/app.js")).headers.get("content-type") ?? "", /javascript/);
   for (const p of ["/../package.json", "/%2e%2e/package.json", "/..%5cpackage.json", "/%00"]) {
     assert.equal((await fetch(s.base + p)).status, 404, p);
   }

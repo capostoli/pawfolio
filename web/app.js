@@ -1,0 +1,107 @@
+import { get, post, setToken, token } from "./api.js";
+import { field, form, h, handleLink, link, mount } from "./ui.js";
+
+const app = document.getElementById("app");
+const state = { me: null };
+
+const routes = [];
+function route(re, view) {
+  routes.push({ re, view });
+}
+
+async function render() {
+  const path = location.hash.slice(1) || "/";
+  if (token() && !state.me) state.me = await get("/me").catch(() => null);
+  for (const r of routes) {
+    const m = r.re.exec(path);
+    if (!m) continue;
+    const main = h("main", { class: "page" });
+    mount(app, shell(), main);
+    try {
+      await r.view(main, ...m.slice(1).map(decodeURIComponent));
+    } catch (err) {
+      mount(main, h("p", { class: "empty" }, err.message));
+    }
+    return;
+  }
+  location.hash = "#/";
+}
+
+function shell() {
+  const me = state.me;
+  return h(
+    "header",
+    { class: "topbar" },
+    link("#/", "Pawfolio", { class: "brand" }),
+    h(
+      "nav",
+      {},
+      me
+        ? [link("#/search", "Search"), link(`#/@${me.handle}`, `@${me.handle}`), h("button", { class: "quiet", onclick: signOut }, "Sign out")]
+        : [link("#/signin", "Sign in"), link("#/join", "Join", { class: "button" })],
+    ),
+  );
+}
+
+async function signOut() {
+  await post("/auth/logout").catch(() => {});
+  setToken(null);
+  state.me = null;
+  location.hash = "#/signin";
+}
+
+function signedIn(session) {
+  setToken(session.token);
+  state.me = session.me;
+  location.hash = "#/";
+}
+
+route(/^\/signin$/, (main) => {
+  mount(
+    main,
+    h("section", { class: "card narrow" },
+      h("h1", {}, "Sign in"),
+      form(
+        [field("Email", "email", { type: "email", required: true, autocomplete: "email" }),
+         field("Password", "password", { type: "password", required: true, autocomplete: "current-password" })],
+        "Sign in",
+        async (v) => signedIn(await post("/auth/login", v)),
+      ),
+      h("p", { class: "muted" }, "New here? ", link("#/join", "Make an account")),
+    ),
+  );
+});
+
+route(/^\/join$/, (main) => {
+  mount(
+    main,
+    h("section", { class: "card narrow" },
+      h("h1", {}, "Join Pawfolio"),
+      h("p", { class: "muted" }, "Make your own profile first. You add your pets next."),
+      form(
+        [field("Your name", "displayName", { required: true, maxlength: 60 }),
+         field("Handle", "handle", { required: true, pattern: "[A-Za-z0-9_]{3,30}", placeholder: "dave" }),
+         field("Email", "email", { type: "email", required: true, autocomplete: "email" }),
+         field("Password", "password", { type: "password", required: true, minlength: 10, autocomplete: "new-password" })],
+        "Make account",
+        async (v) => signedIn(await post("/auth/register", v)),
+      ),
+    ),
+  );
+});
+
+route(/^\/$/, (main) => {
+  if (!state.me) {
+    mount(main, h("section", { class: "hero" },
+      h("h1", {}, "Your pets have friends too."),
+      h("p", {}, "When you and your brother are friends on Pawfolio, your labrador and his lizard are friends too."),
+      link("#/join", "Make an account", { class: "button" })));
+    return;
+  }
+  mount(main, h("p", {}, "Hello, ", handleLink(state.me.handle)));
+});
+
+export { route, render, state };
+
+window.addEventListener("hashchange", render);
+render();
