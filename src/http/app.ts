@@ -1,0 +1,45 @@
+import { createServer, type Server } from "node:http";
+import { type DB } from "../db.ts";
+import { DomainError } from "../errors.ts";
+import { readJson, Router, sendJson, type Ctx } from "./router.ts";
+
+export interface App {
+  server: Server;
+  router: Router;
+}
+
+export function createApp(db: DB): App {
+  const router = new Router();
+  router.get("/health", () => {
+    db.prepare("SELECT 1").get();
+    return { ok: true };
+  });
+
+  const server = createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url ?? "/", "http://localhost");
+      const found = router.match(req.method ?? "GET", url.pathname);
+      if (found === null) throw new DomainError("not_found", "no such endpoint");
+      if (found === "method_not_allowed") {
+        sendJson(res, 405, { error: { code: "method_not_allowed", message: "method not allowed" } });
+        return;
+      }
+      const ctx: Ctx = { req, res, params: found.params, query: url.searchParams, body: await readJson(req), userId: null, token: null };
+      const out = await found.handler(ctx);
+      if (res.headersSent) return;
+      if (out === undefined) {
+        res.writeHead(204).end();
+      } else {
+        sendJson(res, req.method === "POST" ? 201 : 200, out);
+      }
+    } catch (err) {
+      if (err instanceof DomainError) {
+        sendJson(res, err.status, { error: { code: err.code, message: err.message } });
+      } else {
+        console.error(err);
+        sendJson(res, 500, { error: { code: "internal", message: "something went wrong" } });
+      }
+    }
+  });
+  return { server, router };
+}
