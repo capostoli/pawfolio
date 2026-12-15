@@ -30,6 +30,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 023 Edit and delete posts: author edits; author or pet owner deletes; comments cascade
 - 024 Text parsing: #hashtags and @mentions (unicode, no false hits in URLs or emails)
 - 025 Hashtag index, hashtag feed and trending public hashtags
+- 026 Profile search: handle and name, rank by exact/prefix, kind and species filters, hides blocked
 
 ## Planned
 
