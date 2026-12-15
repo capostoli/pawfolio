@@ -1,4 +1,4 @@
-﻿import { type DB } from "../../db.ts";
+import { type DB } from "../../db.ts";
 import { DomainError } from "../../errors.ts";
 import { nowIso } from "../../clock.ts";
 import type { SecretBox } from "../../secretbox.ts";
@@ -7,6 +7,12 @@ import { roleOf } from "../../services/guardians.ts";
 import { inboxOwners, notify } from "../../services/notifications.ts";
 import type { InstagramClient } from "./client.ts";
 import { tokenFor } from "./connect.ts";
+
+/**
+ * Meta's publishing guide states both 100 and 50 API posts per 24 hours. We use
+ * the lower number until a real account confirms which one applies.
+ */
+export const DAILY_PUBLISH_LIMIT = 50;
 
 export interface CrossPostOpts {
   /** Public origin of this server, e.g. https://pawfolio.example. Instagram fetches the file from here. */
@@ -35,6 +41,12 @@ export async function crossPost(db: DB, ig: InstagramClient, box: SecretBox, hum
   const done = db.prepare("SELECT status FROM cross_posts WHERE post_id = ? AND provider = 'instagram'").get(postId) as { status: string } | undefined;
   if (done?.status === "published") throw new DomainError("conflict", "already shared to Instagram");
 
+  const since = new Date(Date.parse(nowIso()) - 86_400_000).toISOString();
+  const recent = Number(
+    (db.prepare("SELECT COUNT(*) AS n FROM cross_posts WHERE pet_id = ? AND status = 'published' AND created_at > ?").get(pet.id, since) as { n: number }).n,
+  );
+  if (recent >= DAILY_PUBLISH_LIMIT) throw new DomainError("rate_limited", `Instagram allows ${DAILY_PUBLISH_LIMIT} shared posts per day for this account`);
+
   const m = post.media[0];
   const mediaUrl = m.url.startsWith("/") ? new URL(m.url, opts.publicBaseUrl).toString() : m.url;
   if (!mediaUrl.startsWith("https://")) throw new DomainError("invalid", "Instagram needs a public https address for the file");
@@ -42,10 +54,11 @@ export async function crossPost(db: DB, ig: InstagramClient, box: SecretBox, hum
   const record = (status: string, externalId: string | null, error: string | null) =>
     db
       .prepare(
-        `INSERT INTO cross_posts (post_id, provider, status, external_media_id, error, created_at) VALUES (?, 'instagram', ?, ?, ?, ?)
-         ON CONFLICT (post_id, provider) DO UPDATE SET status = excluded.status, external_media_id = excluded.external_media_id, error = excluded.error`,
+        `INSERT INTO cross_posts (post_id, provider, status, external_media_id, error, created_at, pet_id) VALUES (?, 'instagram', ?, ?, ?, ?, ?)
+         ON CONFLICT (post_id, provider) DO UPDATE SET status = excluded.status, external_media_id = excluded.external_media_id,
+           error = excluded.error, created_at = excluded.created_at, pet_id = excluded.pet_id`,
       )
-      .run(postId, status, externalId, error, nowIso());
+      .run(postId, status, externalId, error, nowIso(), pet.id);
 
   record("pending", null, null);
   try {

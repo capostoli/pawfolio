@@ -35,7 +35,7 @@ From Meta's documentation, checked 2026-12-15:
 **Open points to check before launch:**
 
 1. Meta's content-publishing page gives two different daily publishing limits (100 and 50 posts per 24 hours).
-   Pawfolio does not enforce either yet.
+   Pawfolio enforces the lower one (50 per pet account per 24 hours) until a real account shows which applies.
 2. The `media_publish` reference page shows host `graph.facebook.com`; the Instagram Login guide uses `graph.instagram.com`.
    This code uses `graph.instagram.com`. Confirm with a real test account.
 3. App Review: Meta must approve the permissions before people outside the app's test users can connect.

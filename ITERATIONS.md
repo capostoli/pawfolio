@@ -68,6 +68,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 061 HTTP Instagram: connect, finish, status, disconnect, import, cross-post, webhooks; 503 when not configured
 - 062 Config from environment, .env.example, Instagram wiring in npm start, daily token refresh
 - 063 Instagram docs: features, the Meta facts the code depends on with sources, open points, setup, flow
+- 064 Instagram daily publish cap: 50 per pet account per 24 hours (the lower of Meta's two stated limits)
 
 ## Planned
 

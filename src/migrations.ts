@@ -274,4 +274,11 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    version: 16,
+    sql: `
+      ALTER TABLE cross_posts ADD COLUMN pet_id TEXT REFERENCES profiles(id) ON DELETE CASCADE;
+      CREATE INDEX cross_posts_by_pet ON cross_posts(pet_id, created_at);
+    `,
+  },
 ];

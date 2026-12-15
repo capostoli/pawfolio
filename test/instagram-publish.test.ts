@@ -1,10 +1,10 @@
-﻿import { test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openDb } from "../src/db.ts";
 import { seed } from "../src/seed.ts";
 import { SecretBox } from "../src/secretbox.ts";
 import { InstagramClient } from "../src/integrations/instagram/client.ts";
-import { crossPost, crossPostStatus } from "../src/integrations/instagram/publisher.ts";
+import { crossPost, crossPostStatus, DAILY_PUBLISH_LIMIT } from "../src/integrations/instagram/publisher.ts";
 import { createPost } from "../src/services/posts.ts";
 import { cfg, igServer, linkInstagram } from "./helpers/fake-instagram.ts";
 
@@ -45,4 +45,19 @@ test("videos wait for processing; failures are recorded; rules hold", async () =
   await assert.rejects(crossPost(db, ig, box, w.dave.id, video.id, opts), /could not process the video \(ERROR\)/);
   assert.equal(polls, 3);
   assert.equal(crossPostStatus(db, video.id)?.status, "failed");
+});
+
+test("stops at the daily publishing limit per Instagram account", async () => {
+  const db = openDb();
+  const w = seed(db);
+  let n = 0;
+  const server = igServer("buck.the.lab", "1784", {
+    "POST graph.instagram.com/1784/media": () => [200, { id: `c${n}` }],
+    "POST graph.instagram.com/1784/media_publish": () => [200, { id: `ig${n++}` }],
+  });
+  const ig = new InstagramClient(cfg, server.fetch);
+  await linkInstagram(db, ig, box, w.dave.id, w.buck.id);
+  const mk = () => createPost(db, w.dave.id, { petIds: [w.buck.id], media: [{ kind: "image", url: "https://cdn.example.com/a.jpg" }] }).id;
+  for (let i = 0; i < DAILY_PUBLISH_LIMIT; i++) await crossPost(db, ig, box, w.dave.id, mk(), opts);
+  await assert.rejects(crossPost(db, ig, box, w.dave.id, mk(), opts), /per day/);
 });
