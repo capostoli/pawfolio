@@ -1,9 +1,9 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { DomainError } from "../errors.ts";
 
-// scrypt parameters: N=2^15, r=8, p=1 (OWASP minimum is N=2^17 with r=8 for new systems;
-// we keep N configurable and store it in the hash so it can be raised without a migration).
-const N = Number(process.env.PAWFOLIO_SCRYPT_N ?? 2 ** 15);
+// scrypt N=2^17, r=8, p=1 (the OWASP Password Storage Cheat Sheet setting). N is stored
+// in each hash, so it can be raised later; old hashes are upgraded at the next sign-in.
+const N = Number(process.env.PAWFOLIO_SCRYPT_N ?? 2 ** 17);
 const KEYLEN = 32;
 
 export function checkPasswordStrength(pw: string): void {

@@ -196,4 +196,19 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    version: 12,
+    sql: `
+      ALTER TABLE accounts ADD COLUMN password_hash TEXT;
+      CREATE TABLE sessions (
+        token_hash TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        last_seen_at TEXT NOT NULL,
+        user_agent TEXT NOT NULL DEFAULT ''
+      );
+      CREATE INDEX sessions_by_account ON sessions(account_id);
+    `,
+  },
 ];

@@ -28,14 +28,22 @@ export function migrate(db: DB): void {
   }
 }
 
+let savepointSeq = 0;
+
+/**
+ * Runs `fn` atomically. Uses SQLite savepoints, so calls nest: an inner
+ * failure rolls back only the inner work unless the error escapes.
+ */
 export function transaction<T>(db: DB, fn: () => T): T {
-  db.exec("BEGIN");
+  const name = `sp_${++savepointSeq}`;
+  db.exec(`SAVEPOINT ${name}`);
   try {
     const out = fn();
-    db.exec("COMMIT");
+    db.exec(`RELEASE ${name}`);
     return out;
   } catch (err) {
-    db.exec("ROLLBACK");
+    db.exec(`ROLLBACK TO ${name}`);
+    db.exec(`RELEASE ${name}`);
     throw err;
   }
 }

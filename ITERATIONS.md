@@ -41,6 +41,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 034 Species catalog: aliases (puppy, gecko, bunny) map to one species for pets and search
 - 035 Profile view: one call with age, counts, family, relationship and why our pets are friends
 - 036 Passwords: scrypt with per-hash parameters, constant-time verify, rehash detection
+- 037 Sessions: register, login, hashed bearer tokens, 30-day expiry, logout, password change; scrypt N=2^17
 
 ## Planned
 
