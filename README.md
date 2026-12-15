@@ -13,8 +13,13 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and [ITERATIONS.
 Needs Node 22.18 or later. No dependencies to install.
 
 ```sh
-npm test
+npm install      # dev tools only (TypeScript for the typecheck)
+npm run check    # typecheck + tests
+npm run seed     # data/pawfolio.db with Dave, Buck, Chris and Cornelius
+npm start        # http://127.0.0.1:3000
 ```
+
+API reference and a curl walk-through: [docs/API.md](docs/API.md).
 
 ## License
 
