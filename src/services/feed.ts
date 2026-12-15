@@ -60,3 +60,21 @@ export function petFeed(db: DB, viewerId: string | null, petId: string, opts: Pa
 export function authorFeed(db: DB, viewerId: string | null, authorId: string, opts: PageOpts = {}): Page<Post> {
   return run(db, viewerId, "p.author_id = :author", { author: authorId }, opts);
 }
+
+/** Visible posts with a hashtag, newest first. */
+export function hashtagFeed(db: DB, viewerId: string | null, tag: string, opts: PageOpts = {}): Page<Post> {
+  const t = tag.replace(/^#/, "").toLowerCase();
+  return run(db, viewerId, "EXISTS (SELECT 1 FROM post_hashtags h WHERE h.post_id = p.id AND h.tag = :tag)", { tag: t }, opts);
+}
+
+/** Most used hashtags in visible public posts since `sinceIso`. */
+export function trendingHashtags(db: DB, sinceIso: string, limit = 10): { tag: string; posts: number }[] {
+  const rows = db
+    .prepare(
+      `SELECT h.tag, COUNT(*) AS n FROM post_hashtags h JOIN posts p ON p.id = h.post_id
+       WHERE p.visibility = 'public' AND p.created_at >= ?
+       GROUP BY h.tag ORDER BY n DESC, h.tag LIMIT ?`,
+    )
+    .all(sinceIso, limit) as { tag: string; n: number }[];
+  return rows.map((r) => ({ tag: r.tag, posts: Number(r.n) }));
+}

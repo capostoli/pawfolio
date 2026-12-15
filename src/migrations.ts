@@ -161,4 +161,14 @@ export const migrations: Migration[] = [
       CREATE INDEX comments_by_post ON comments(post_id, created_at);
     `,
   },
+  {
+    version: 9,
+    sql: `
+      CREATE TABLE post_hashtags (
+        post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        tag TEXT NOT NULL,
+        PRIMARY KEY (tag, post_id)
+      );
+    `,
+  },
 ];

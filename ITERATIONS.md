@@ -29,6 +29,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 022 Feeds: home (friends + follows), pet and author feeds with keyset cursors
 - 023 Edit and delete posts: author edits; author or pet owner deletes; comments cascade
 - 024 Text parsing: #hashtags and @mentions (unicode, no false hits in URLs or emails)
+- 025 Hashtag index, hashtag feed and trending public hashtags
 
 ## Planned
 

@@ -5,6 +5,7 @@ import { nowIso } from "../clock.ts";
 import * as v from "../validate.ts";
 import { getProfile, type Profile } from "./profiles.ts";
 import { roleOf } from "./guardians.ts";
+import { hashtags } from "../text.ts";
 
 export const VISIBILITIES = ["public", "friends", "private"] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
@@ -79,6 +80,7 @@ export function createPost(db: DB, authorId: string, input: CreatePostInput): Po
       visibility,
       nowIso(),
     );
+    indexHashtags(db, id, caption);
     const tag = db.prepare("INSERT INTO post_pets (post_id, pet_id) VALUES (?, ?)");
     for (const petId of petIds) tag.run(id, petId);
     const addMedia = db.prepare("INSERT INTO post_media (post_id, position, kind, url, alt) VALUES (?, ?, ?, ?, ?)");
@@ -126,6 +128,7 @@ export function editPost(db: DB, actorId: string, postId: string, patch: PostPat
   const caption = patch.caption === undefined ? post.caption : v.text("caption", patch.caption, { max: 2200 });
   const visibility = patch.visibility === undefined ? post.visibility : v.oneOf("visibility", patch.visibility, VISIBILITIES);
   db.prepare("UPDATE posts SET caption = ?, visibility = ?, edited_at = ? WHERE id = ?").run(caption, visibility, nowIso(), postId);
+  indexHashtags(db, postId, caption);
   return getPost(db, postId);
 }
 
@@ -135,4 +138,9 @@ export function deletePost(db: DB, actorId: string, postId: string): void {
   const ownsTaggedPet = post.pets.some((p) => roleOf(db, p.id, actorId) === "owner");
   if (post.author.id !== actorId && !ownsTaggedPet) throw new DomainError("forbidden", "you cannot delete this post");
   db.prepare("DELETE FROM posts WHERE id = ?").run(postId);
+}
+function indexHashtags(db: DB, postId: string, caption: string): void {
+  db.prepare("DELETE FROM post_hashtags WHERE post_id = ?").run(postId);
+  const ins = db.prepare("INSERT INTO post_hashtags (post_id, tag) VALUES (?, ?)");
+  for (const t of hashtags(caption)) ins.run(postId, t);
 }
