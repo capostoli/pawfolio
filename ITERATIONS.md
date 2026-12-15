@@ -66,6 +66,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 059 Instagram cross-post: publish a post to the pet's own Instagram, video processing wait, outcome stored
 - 060 Instagram webhooks: subscription handshake, X-Hub-Signature-256 check, store-then-process event queue
 - 061 HTTP Instagram: connect, finish, status, disconnect, import, cross-post, webhooks; 503 when not configured
+- 062 Config from environment, .env.example, Instagram wiring in npm start, daily token refresh
 
 ## Planned
 
