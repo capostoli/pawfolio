@@ -33,7 +33,10 @@ function run(db: DB, viewerId: string | null, where: string, params: Record<stri
   };
 }
 
-/** Home feed: my posts, my friends' posts, and posts by or about profiles I follow. */
+/**
+ * Home feed: my posts, my friends' posts, posts by or about profiles I follow,
+ * and posts about my pets' playdate friends (the pets my pets know on their own).
+ */
 export function homeFeed(db: DB, viewerId: string, opts: PageOpts = {}): Page<Post> {
   return run(
     db,
@@ -46,6 +49,11 @@ export function homeFeed(db: DB, viewerId: string, opts: PageOpts = {}): Page<Po
       OR p.author_id IN (SELECT followee_id FROM follows WHERE follower_id = :me)
       OR EXISTS (SELECT 1 FROM post_pets pp JOIN follows f ON f.followee_id = pp.pet_id
                  WHERE pp.post_id = p.id AND f.follower_id = :me)
+      OR EXISTS (SELECT 1 FROM post_pets pp
+                 JOIN playdates pd ON pd.status = 'accepted' AND (pd.from_pet_id = pp.pet_id OR pd.to_pet_id = pp.pet_id)
+                 JOIN guardianships g ON g.human_id = :me
+                   AND g.pet_id = CASE WHEN pd.from_pet_id = pp.pet_id THEN pd.to_pet_id ELSE pd.from_pet_id END
+                 WHERE pp.post_id = p.id)
     )`,
     { me: viewerId },
     opts,

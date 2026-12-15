@@ -41,3 +41,17 @@ test("home feed: friends and follows, newest first, paginated", (t) => {
   assert.deepEqual(petFeed(db, null, rex.id).items.map((p) => p.caption), ["rex public"]);
   assert.equal(petFeed(db, pat.id, rex.id).items.length, 2);
 });
+
+test("posts about my pet's playdate friend reach my feed (when I may see them)", async () => {
+  const { requestPlaydate, acceptPlaydate } = await import("../src/services/playdates.ts");
+  const db = openDb();
+  const w = seed(db);
+  const pat = signUp(db, { email: "pat@x.io", handle: "pat", displayName: "Pat" });
+  const rex = addPet(db, pat.id, { handle: "rex", displayName: "Rex", species: "dog" });
+  const pub = createPost(db, pat.id, { petIds: [rex.id], media, caption: "rex at the park", visibility: "public" });
+  createPost(db, pat.id, { petIds: [rex.id], media, caption: "rex friends only" });
+  assert.equal(homeFeed(db, w.dave.id).items.some((p) => p.id === pub.id), false);
+  requestPlaydate(db, w.dave.id, w.buck.id, rex.id);
+  acceptPlaydate(db, pat.id, rex.id, w.buck.id);
+  assert.deepEqual(homeFeed(db, w.dave.id).items.map((p) => p.caption), ["rex at the park"]);
+});
