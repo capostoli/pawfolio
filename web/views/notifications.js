@@ -10,7 +10,7 @@ export function sentence(n) {
     case "pet_friend": return [who, " is now friends with your pet."];
     case "like": return [who, " liked a post."];
     case "comment": return [who, " commented on a post."];
-    case "mention": return [who, " mentioned you."];
+    case "mention": return [who, " mentioned you or one of your pets."];
     case "playdate_request": return [who, " wants a playdate with your pet."];
     case "birthday": return ["It is ", who, "'s birthday today."];
     case "instagram_reconnect": return ["Instagram stopped working for one of your profiles. Connect it again."];

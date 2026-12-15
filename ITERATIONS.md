@@ -83,6 +83,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 076 Web client checks: every file parses, every import resolves to a real export, no innerHTML anywhere
 - 077 Web feed: 'People you may know' card from friend-of-friend suggestions
 - 078 Fix stale clients after deploy: static files use ETag revalidation (no-cache + 304) instead of a 5-minute cache
+- 079 Fix inbox wording: a mention of your pet no longer reads as a mention of you
 
 ## Planned
 
