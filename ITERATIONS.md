@@ -77,6 +77,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 070 Demo seed: passwords, bios, birthdays, posts with generated PNG pictures, a like and comment from Cornelius
 - 071 Fix: the hidden attribute now wins over button and block display rules (pager button, comment panel)
 - 072 Web edit profile: name, handle, bio, breed, birthday; co-guardians; memorial switch for owners
+- 073 Web search (live, pets or people) with trending tags, and hashtag pages
 
 ## Planned
 
