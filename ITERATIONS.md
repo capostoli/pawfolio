@@ -54,6 +54,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 047 Rate limiting: token buckets per IP, separate read and write budgets, 429 with retry-after
 - 048 CORS: allow-list of origins (PAWFOLIO_ORIGINS), preflight handling
 - 049 Request log: one JSON line per request with method, path, status, duration; no queries or tokens
+- 050 OpenAPI 3.1 document at /openapi.json, generated from the route table
 
 ## Planned
 

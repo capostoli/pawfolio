@@ -16,6 +16,7 @@ export type Handler = (ctx: Ctx) => unknown | Promise<unknown>;
 
 interface Route {
   method: string;
+  path: string;
   re: RegExp;
   keys: string[];
   handler: Handler;
@@ -35,7 +36,7 @@ export class Router {
         }) +
         "/?$",
     );
-    this.routes.push({ method, re, keys, handler });
+    this.routes.push({ method, path, re, keys, handler });
     return this;
   }
 
