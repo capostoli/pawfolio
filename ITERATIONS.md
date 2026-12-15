@@ -58,6 +58,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 051 Media uploads: raw-body upload, magic-byte type check, 15 MB cap, safe file names, immutable serving
 - 052 API docs: error table, curl walk-through of the founding story, routes by area
 - 053 SecretBox: AES-256-GCM for tokens at rest, ready for Instagram access tokens
+- 054 Instagram client, OAuth half: authorize URL, code exchange, long-lived token, refresh, me; fake transport in tests
 
 ## Planned
 
