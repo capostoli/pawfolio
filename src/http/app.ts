@@ -6,6 +6,7 @@ import { authRoutes } from "./routes/auth.ts";
 import { profileRoutes } from "./routes/profiles.ts";
 import { socialRoutes } from "./routes/social.ts";
 import { contentRoutes } from "./routes/content.ts";
+import { inboxRoutes } from "./routes/inbox.ts";
 
 export interface App {
   server: Server;
@@ -22,6 +23,7 @@ export function createApp(db: DB): App {
   profileRoutes(router, db);
   socialRoutes(router, db);
   contentRoutes(router, db);
+  inboxRoutes(router, db);
 
   const server = createServer(async (req, res) => {
     try {

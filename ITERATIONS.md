@@ -49,6 +49,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 042 HTTP profiles and pets: profile page, edit, rename, create pet, guardians, transfer, memorial
 - 043 HTTP social graph: friend requests, pet friends with reasons, suggestions, follows, blocks, playdates
 - 044 HTTP content: posts, likes and comments as a pet, home/pet/author/hashtag feeds, trending
+- 045 HTTP notifications inbox (unread, mark read) and profile search
 
 ## Planned
 
