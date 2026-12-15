@@ -34,6 +34,8 @@ export interface AppOptions {
   instagram?: InstagramWiring;
   /** Folder with the web client. Default: ./web. Set to null for API only. */
   webDir?: string | null;
+  /** Send Strict-Transport-Security. Turn on only when the site is served over https. */
+  hsts?: boolean;
 }
 
 export function createApp(db: DB, opts: AppOptions = {}): App {
@@ -59,6 +61,9 @@ export function createApp(db: DB, opts: AppOptions = {}): App {
     // One id per request, returned to the client and written to the log, so a bug report can be matched to its log line.
     const requestId = randomUUID();
     res.setHeader("x-request-id", requestId);
+    res.setHeader("referrer-policy", "same-origin");
+    res.setHeader("x-frame-options", "DENY");
+    if (opts.hsts) res.setHeader("strict-transport-security", "max-age=31536000; includeSubDomains");
     if (opts.log) {
       const log = opts.log;
       res.on("finish", () => {

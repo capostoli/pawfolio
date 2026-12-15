@@ -21,5 +21,7 @@ test("full Instagram settings turn it on; partial settings fail loudly", () => {
   const c = loadConfig(env);
   assert.equal(c.instagram?.client.cfg.redirectUri, "https://pawfolio.example/instagram-callback.html");
   assert.deepEqual(c.allowedOrigins, ["https://a.example", "https://b.example"]);
+  assert.equal(c.hsts, true);
+  assert.equal(loadConfig({}).hsts, false);
   assert.throws(() => loadConfig({ INSTAGRAM_CLIENT_ID: "1" }), /incomplete.*INSTAGRAM_CLIENT_SECRET/);
 });

@@ -9,6 +9,7 @@ export interface Config {
   uploadDir: string;
   allowedOrigins: string[];
   publicUrl: string;
+  hsts: boolean;
   instagram: InstagramWiring | undefined;
 }
 
@@ -45,6 +46,7 @@ export function loadConfig(env: Env = process.env): Config {
     uploadDir: env.PAWFOLIO_UPLOADS ?? "uploads",
     allowedOrigins: (env.PAWFOLIO_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
     publicUrl,
+    hsts: publicUrl.startsWith("https://"),
     instagram,
   };
 }

@@ -10,6 +10,7 @@ const running = await serve({
     allowedOrigins: cfg.allowedOrigins,
     uploadDir: cfg.uploadDir,
     instagram: cfg.instagram,
+    hsts: cfg.hsts,
     log: (line) => console.log(line),
   },
 });
