@@ -18,6 +18,8 @@ export interface ProfileView {
   family: Profile[];
   /** Pet friends (pets) or friends (humans). */
   friendCount: number;
+  /** The linked Instagram account, shown as a link on the profile. */
+  instagram: { username: string; url: string } | null;
   viewer: {
     relationship: Relationship;
     following: boolean;
@@ -65,6 +67,7 @@ export function profileView(db: DB, viewerId: string | null, profileId: string):
     posts,
     family: isPet ? guardiansOf(db, profileId) : petsOf(db, profileId),
     friendCount: isPet ? petFriendsOf(db, profileId).length : friendsOf(db, profileId).length,
+    instagram: instagramOf(db, profileId),
     viewer,
   };
 }
@@ -82,4 +85,11 @@ function relationship(db: DB, viewerId: string | null, profile: Profile): Relati
   if (!f) return "none";
   if (f.status === "accepted") return "friend";
   return f.requester_id === viewerId ? "request_sent" : "request_received";
+}
+
+function instagramOf(db: DB, profileId: string): { username: string; url: string } | null {
+  const r = db.prepare("SELECT username FROM external_accounts WHERE profile_id = ? AND provider = 'instagram'").get(profileId) as
+    | { username: string }
+    | undefined;
+  return r ? { username: r.username, url: `https://www.instagram.com/${encodeURIComponent(r.username)}/` } : null;
 }

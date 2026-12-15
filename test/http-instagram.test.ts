@@ -1,4 +1,4 @@
-﻿import { test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { openDb } from "../src/db.ts";
@@ -30,6 +30,8 @@ test("connect Buck's Instagram over HTTP and receive a signed webhook", async (t
   const fin = await s.call("POST", "/integrations/instagram/finish", { state, code: "abc" }, dave);
   assert.equal(fin.status, 201);
   assert.deepEqual((await s.call("GET", "/profiles/buck/instagram")).json, { linked: true, username: "buck.the.lab", lastSyncedAt: null });
+  assert.deepEqual((await s.call("GET", "/profiles/buck")).json.instagram, { username: "buck.the.lab", url: "https://www.instagram.com/buck.the.lab/" });
+  assert.equal((await s.call("GET", "/profiles/dave")).json.instagram, null);
 
   const challenge = await fetch(`${s.base}/webhooks/instagram?hub.mode=subscribe&hub.verify_token=vt&hub.challenge=42`);
   assert.equal(await challenge.text(), "42");
