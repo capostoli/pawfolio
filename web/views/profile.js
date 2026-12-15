@@ -1,0 +1,118 @@
+import { del, get, post } from "../api.js";
+import { field, form, h, handleLink, initial, link, mount } from "../ui.js";
+import { pager } from "./posts.js";
+
+const enc = encodeURIComponent;
+
+function ageText(age) {
+  if (!age) return null;
+  if (age.years === 0) return `${age.months} month${age.months === 1 ? "" : "s"} old`;
+  return `${age.years} year${age.years === 1 ? "" : "s"} old`;
+}
+
+function relationButton(v, ctx) {
+  const handle = v.profile.handle;
+  const act = (fn) => async (e) => {
+    e.target.disabled = true;
+    try {
+      await fn();
+      ctx.rerender();
+    } catch (err) {
+      e.target.textContent = err.message;
+    }
+  };
+  if (!ctx.me || v.profile.kind !== "human") return null;
+  switch (v.viewer.relationship) {
+    case "self":
+      return link("#/pets/new", "Add a pet", { class: "button" });
+    case "friend":
+      return h("button", { class: "quiet", onclick: act(() => del(`/me/friends/${enc(handle)}`)) }, "Friends");
+    case "request_sent":
+      return h("button", { class: "quiet", disabled: true }, "Request sent");
+    case "request_received":
+      return h("button", { onclick: act(() => post(`/me/friend-requests/${enc(handle)}/accept`)) }, "Accept friend request");
+    default:
+      return h("button", { onclick: act(() => post("/me/friend-requests", { handle })) }, "Add friend");
+  }
+}
+
+function followButton(v, ctx) {
+  if (!ctx.me || v.viewer.relationship === "self" || v.viewer.canEdit) return null;
+  const path = `/profiles/${enc(v.profile.handle)}/follow`;
+  return h("button", {
+    class: "quiet",
+    async onclick() {
+      await (v.viewer.following ? del(path) : post(path));
+      ctx.rerender();
+    },
+  }, v.viewer.following ? "Following" : "Follow");
+}
+
+export async function profileView(main, ctx, handle) {
+  const v = await get(`/profiles/${enc(handle)}`);
+  const p = v.profile;
+  const isPet = p.kind === "pet";
+  const facts = isPet
+    ? [p.species, p.breed, ageText(v.age), p.remembered ? "In loving memory" : null].filter(Boolean).join(" · ")
+    : null;
+
+  const friends = h("section", { class: "card" }, h("h2", {}, isPet ? "Pet friends" : "Friends"), h("p", { class: "muted" }, "Loading..."));
+  get(`/profiles/${enc(p.handle)}/friends`).then((list) => {
+    friends.replaceChildren(h("h2", {}, `${isPet ? "Pet friends" : "Friends"} (${list.length})`));
+    if (!list.length) {
+      friends.append(h("p", { class: "muted" }, isPet ? "When this pet's humans add friends, their pets show up here." : "No friends yet."));
+      return;
+    }
+    friends.append(
+      h("ul", { class: "people" },
+        list.map((f) => {
+          const who = isPet ? f.pet : f;
+          return h("li", {}, initial(who), h("div", {}, handleLink(who.handle), " ", h("span", { class: "muted" }, who.displayName),
+            isPet && f.because?.length ? h("div", { class: "muted small" }, "Because ", f.because.join("; ")) : null));
+        })),
+    );
+  }).catch(() => friends.remove());
+
+  mount(
+    main,
+    h("section", { class: `card profile ${p.kind}` },
+      h("div", { class: "profile-top" },
+        h("span", { class: `avatar big ${p.kind}`, "aria-hidden": "true" }, p.displayName.slice(0, 1).toUpperCase()),
+        h("div", {},
+          h("h1", {}, p.displayName),
+          h("p", { class: "muted" }, `@${p.handle}`, facts ? ` · ${facts}` : ""),
+          v.instagram ? h("p", { class: "small" }, "Instagram: ", h("a", { href: v.instagram.url, rel: "noopener", target: "_blank" }, `@${v.instagram.username}`)) : null)),
+      p.bio ? h("p", { class: "bio" }, p.bio) : null,
+      h("dl", { class: "stats" },
+        h("div", {}, h("dt", {}, "Posts"), h("dd", {}, String(v.posts))),
+        h("div", {}, h("dt", {}, isPet ? "Pet friends" : "Friends"), h("dd", {}, String(v.friendCount))),
+        h("div", {}, h("dt", {}, "Followers"), h("dd", {}, String(v.followers)))),
+      h("p", { class: "small" }, isPet ? "Family: " : "Pets: ",
+        v.family.length ? v.family.map((f, i) => [i ? ", " : "", handleLink(f.handle)]) : h("span", { class: "muted" }, "none yet")),
+      v.viewer.petFriendReasons.length
+        ? h("p", { class: "reason" }, `Friends with your pets because ${v.viewer.petFriendReasons.join("; ")}.`)
+        : null,
+      h("div", { class: "row start" }, relationButton(v, ctx), followButton(v, ctx),
+        v.viewer.canEdit ? link(`#/@${enc(p.handle)}/edit`, "Edit profile", { class: "button quiet" }) : null)),
+    friends,
+    h("h2", { class: "section-title" }, "Posts"),
+    pager(`/profiles/${enc(p.handle)}/posts`, ctx, isPet ? "No posts about this pet yet." : "No posts yet."),
+  );
+}
+
+export function newPetView(main, ctx) {
+  if (!ctx.me) return (location.hash = "#/signin");
+  mount(main, h("section", { class: "card narrow" },
+    h("h1", {}, "Add a pet"),
+    h("p", { class: "muted" }, "Your pet gets its own profile. Your friends' pets become its friends."),
+    form([
+      field("Name", "displayName", { required: true, maxlength: 60, placeholder: "Buck" }),
+      field("Handle", "handle", { required: true, pattern: "[A-Za-z0-9_]{3,30}", placeholder: "buck" }),
+      field("Species", "species", { required: true, maxlength: 40, placeholder: "dog, cat, lizard..." }),
+      field("Breed (optional)", "breed", { maxlength: 60 }),
+      field("Birthday (optional)", "birthday", { type: "date" }),
+    ], "Add pet", async (v) => {
+      const pet = await post("/pets", { ...v, breed: v.breed || undefined, birthday: v.birthday || undefined });
+      location.hash = `#/@${enc(pet.handle)}`;
+    })));
+}

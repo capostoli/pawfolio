@@ -1,6 +1,7 @@
 import { get, post, setToken, token } from "./api.js";
 import { field, form, h, link, mount } from "./ui.js";
 import { feedView } from "./views/feed.js";
+import { newPetView, profileView } from "./views/profile.js";
 
 const app = document.getElementById("app");
 const state = { me: null, myPets: [], instagram: false };
@@ -108,6 +109,9 @@ route(/^\/$/, (main, ctx) => {
   }
   feedView(main, ctx);
 });
+
+route(/^\/@([A-Za-z0-9_]{3,30})$/, profileView);
+route(/^\/pets\/new$/, newPetView);
 
 get("/integrations/instagram").then((r) => (state.instagram = r.enabled)).catch(() => {});
 window.addEventListener("hashchange", render);

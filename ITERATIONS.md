@@ -73,6 +73,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 066 Static web serving: strict CSP, no-frame, path traversal blocked
 - 067 Web client shell: hash router, safe DOM helpers (no innerHTML), sign in, join, landing page, styles
 - 068 Web feed: composer (pick pets, upload, alt text, visibility), post cards, like and comment as a pet, paging
+- 069 Web profiles: human and pet pages, age, family, pet friends with reasons, friend/follow buttons, add-pet form
 
 ## Planned
 

@@ -106,3 +106,19 @@ textarea { min-height: 88px; resize: vertical; }
 .comment-form select { width: auto; }
 .post-list { display: grid; gap: var(--s4); }
 .more { justify-self: center; margin-top: var(--s4); }
+
+.profile-top { display: flex; gap: var(--s4); align-items: center; margin-bottom: var(--s3); }
+.profile-top h1 { margin: 0; }
+.profile-top p { margin: var(--s1) 0 0; }
+.avatar.big { width: 72px; height: 72px; font-size: 1.75rem; }
+.avatar.big.pet { border-radius: 20px; }
+.bio { margin: 0 0 var(--s3); white-space: pre-wrap; }
+.stats { display: flex; gap: var(--s6); margin: 0 0 var(--s3); }
+.stats div { display: flex; flex-direction: column-reverse; }
+.stats dt { font-size: 0.875rem; color: var(--muted); }
+.stats dd { margin: 0; font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.reason { background: var(--paper); border-left: 3px solid var(--pet); padding: var(--s2) var(--s3); margin: 0 0 var(--s3); }
+.row.start { justify-content: flex-start; flex-wrap: wrap; }
+.people { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); }
+.people li { display: flex; gap: var(--s3); align-items: center; }
+.section-title { margin: var(--s3) 0 0; }
