@@ -109,3 +109,32 @@ export function changePassword(db: DB, accountId: string, oldPw: string, newPw: 
   db.prepare("UPDATE accounts SET password_hash = ? WHERE id = ?").run(hashPassword(newPw), accountId);
   db.prepare("DELETE FROM sessions WHERE account_id = ? AND token_hash <> ?").run(accountId, hashToken(keepToken));
 }
+
+export interface SessionInfo {
+  id: string;
+  createdAt: string;
+  lastSeenAt: string;
+  userAgent: string;
+  current: boolean;
+}
+
+/** Signed-in devices. The id is a prefix of the token hash: it cannot be used to sign in. */
+export function listSessions(db: DB, accountId: string, currentToken: string | null): SessionInfo[] {
+  const current = currentToken ? hashToken(currentToken) : "";
+  const rows = db
+    .prepare("SELECT token_hash, created_at, last_seen_at, user_agent FROM sessions WHERE account_id = ? AND expires_at > ? ORDER BY last_seen_at DESC")
+    .all(accountId, nowIso()) as { token_hash: string; created_at: string; last_seen_at: string; user_agent: string }[];
+  return rows.map((r) => ({
+    id: r.token_hash.slice(0, 16),
+    createdAt: r.created_at,
+    lastSeenAt: r.last_seen_at,
+    userAgent: r.user_agent,
+    current: r.token_hash === current,
+  }));
+}
+
+export function revokeSession(db: DB, accountId: string, id: string): void {
+  if (!/^[0-9a-f]{16}$/.test(id)) throw new DomainError("not_found", "session not found");
+  const res = db.prepare("DELETE FROM sessions WHERE account_id = ? AND substr(token_hash, 1, 16) = ?").run(accountId, id);
+  if (res.changes === 0) throw new DomainError("not_found", "session not found");
+}

@@ -88,6 +88,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 081 Fix phone layout: post photos run edge to edge in their card again
 - 082 Liked state: API returns which of me and my pets liked a post; web like button toggles and shows it
 - 083 Docker: small Node 22 image, non-root, /data volume, health check; CI builds it and checks /health
+- 084 Signed-in devices: list sessions and sign one out, with ids that cannot be used as tokens
 
 ## Planned
 

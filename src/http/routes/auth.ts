@@ -1,6 +1,6 @@
 import { type DB } from "../../db.ts";
 import { DomainError } from "../../errors.ts";
-import { authenticate, changePassword, login, logout, logoutEverywhere, register } from "../../auth/sessions.ts";
+import { authenticate, changePassword, listSessions, login, logout, logoutEverywhere, register, revokeSession } from "../../auth/sessions.ts";
 import { deleteAccount } from "../../services/accounts.ts";
 import { profileOut } from "../serialize.ts";
 import type { Ctx, Router } from "../router.ts";
@@ -64,6 +64,14 @@ export function authRoutes(r: Router, db: DB): void {
     const me = requireUser(db, ctx);
     const b = body(ctx);
     changePassword(db, accountOf(db, me), b.oldPassword as string, b.newPassword as string, ctx.token!);
+  });
+  r.get("/me/sessions", (ctx) => {
+    const me = requireUser(db, ctx);
+    return listSessions(db, accountOf(db, me), ctx.token);
+  });
+  r.delete("/me/sessions/:id", (ctx) => {
+    const me = requireUser(db, ctx);
+    revokeSession(db, accountOf(db, me), ctx.params.id);
   });
   r.get("/me", (ctx) => {
     const me = requireUser(db, ctx);

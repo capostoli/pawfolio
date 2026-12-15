@@ -29,3 +29,17 @@ test("register validation errors are 400 and duplicates are 409", async (t) => {
   await s.call("POST", "/auth/register", { email: "d@x.io", handle: "dave", displayName: "D", password: "long-enough-pw" });
   assert.equal((await s.call("POST", "/auth/register", { email: "e@x.io", handle: "dave", displayName: "D", password: "long-enough-pw" })).status, 409);
 });
+
+test("list signed-in devices and sign one out", async (t) => {
+  const s = await startServer();
+  t.after(() => s.close());
+  const phone = (await s.call("POST", "/auth/register", { email: "d@x.io", handle: "dave", displayName: "Dave", password: "long-enough-pw" })).json.token;
+  const laptop = (await s.call("POST", "/auth/login", { email: "d@x.io", password: "long-enough-pw" })).json.token;
+  const list = (await s.call("GET", "/me/sessions", undefined, laptop)).json;
+  assert.equal(list.length, 2);
+  const other = list.find((x: { current: boolean }) => !x.current);
+  assert.match(other.id, /^[0-9a-f]{16}$/);
+  assert.equal((await s.call("DELETE", `/me/sessions/${other.id}`, undefined, laptop)).status, 204);
+  assert.equal((await s.call("GET", "/me", undefined, phone)).status, 401);
+  assert.equal((await s.call("DELETE", "/me/sessions/zzz", undefined, laptop)).status, 404);
+});
