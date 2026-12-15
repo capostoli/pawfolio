@@ -98,6 +98,57 @@ export function friendsOf(db: DB, humanId: string): Profile[] {
     .all(humanId, humanId, humanId) as unknown as Profile[];
 }
 
+const FRIEND_IDS = `
+  SELECT CASE WHEN requester_id = :id THEN addressee_id ELSE requester_id END AS id
+  FROM friendships WHERE status = 'accepted' AND (requester_id = :id OR addressee_id = :id)`;
+
+export function mutualFriends(db: DB, aId: string, bId: string): Profile[] {
+  return db
+    .prepare(
+      `SELECT p.* FROM profiles p
+       WHERE p.id IN (${FRIEND_IDS.replaceAll(":id", ":a")})
+         AND p.id IN (${FRIEND_IDS.replaceAll(":id", ":b")})
+       ORDER BY p.handle`,
+    )
+    .all({ a: aId, b: bId }) as unknown as Profile[];
+}
+
+export interface Suggestion {
+  profile: Profile;
+  mutualCount: number;
+}
+
+/** Friends of friends, ranked by how many friends they share with you. */
+export function friendSuggestions(db: DB, humanId: string, limit = 10): Suggestion[] {
+  const rows = db
+    .prepare(
+      `WITH mine AS (${FRIEND_IDS}),
+       fof AS (
+         SELECT CASE WHEN f.requester_id = m.id THEN f.addressee_id ELSE f.requester_id END AS id
+         FROM friendships f JOIN mine m
+           ON f.status = 'accepted' AND (f.requester_id = m.id OR f.addressee_id = m.id)
+       )
+       SELECT fof.id, COUNT(*) AS n FROM fof
+       WHERE fof.id <> :id
+         AND fof.id NOT IN (SELECT id FROM mine)
+         AND NOT EXISTS (
+           SELECT 1 FROM friendships f
+           WHERE (f.requester_id = :id AND f.addressee_id = fof.id) OR (f.requester_id = fof.id AND f.addressee_id = :id)
+         )
+         AND NOT EXISTS (
+           SELECT 1 FROM blocks b
+           WHERE (b.blocker_id = :id AND b.blocked_id = fof.id) OR (b.blocker_id = fof.id AND b.blocked_id = :id)
+         )
+       GROUP BY fof.id
+       ORDER BY n DESC
+       LIMIT :limit`,
+    )
+    .all({ id: humanId, limit }) as { id: string; n: number }[];
+  return rows
+    .map((r) => ({ profile: getProfile(db, r.id), mutualCount: Number(r.n) }))
+    .sort((a, b) => b.mutualCount - a.mutualCount || a.profile.handle.localeCompare(b.profile.handle));
+}
+
 export type PetFriendReason = "guardians_are_friends" | "housemates";
 
 export interface PetFriend {
