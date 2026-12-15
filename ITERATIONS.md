@@ -11,6 +11,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 004 Typecheck: strict tsc (no emit) in npm run check and in CI
 - 005 Clock module: every timestamp goes through src/clock.ts so tests can fix time
 - 006 Seed: npm run seed builds Dave, Buck, Chris and Cornelius in a SQLite file
+- 007 Validation module: trimmed names, length limits, email format, normalized species
 
 ## Planned
 
