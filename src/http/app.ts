@@ -1,4 +1,4 @@
-import { createServer, type Server } from "node:http";
+﻿import { createServer, type Server } from "node:http";
 import { type DB } from "../db.ts";
 import { DomainError } from "../errors.ts";
 import { readJson, Router, sendJson, type Ctx } from "./router.ts";
@@ -88,7 +88,7 @@ export function createApp(db: DB, opts: AppOptions = {}): App {
       const found = router.match(req.method ?? "GET", url.pathname);
       if (found === null) {
         const webDir = opts.webDir === undefined ? "web" : opts.webDir;
-        if ((req.method === "GET" || req.method === "HEAD") && webDir && serveStatic(webDir, url.pathname, res)) return;
+        if ((req.method === "GET" || req.method === "HEAD") && webDir && serveStatic(webDir, url.pathname, res, req)) return;
         throw new DomainError("not_found", "no such endpoint");
       }
       if (found === "method_not_allowed") {
