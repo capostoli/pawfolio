@@ -64,6 +64,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 057 Instagram token refresh job: renews tokens within 10 days of expiry, one reconnect notice when revoked
 - 058 Instagram import: copies a pet's posts and carousels into local storage, once each, original times, no mention spam
 - 059 Instagram cross-post: publish a post to the pet's own Instagram, video processing wait, outcome stored
+- 060 Instagram webhooks: subscription handshake, X-Hub-Signature-256 check, store-then-process event queue
 
 ## Planned
 

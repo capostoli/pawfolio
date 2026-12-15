@@ -262,4 +262,16 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    version: 15,
+    sql: `
+      CREATE TABLE webhook_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        provider TEXT NOT NULL,
+        received_at TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        processed_at TEXT
+      );
+    `,
+  },
 ];
