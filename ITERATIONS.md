@@ -39,6 +39,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 032 Account deletion: cascades content, deletes solo pets, hands shared pets to a co-guardian
 - 033 Handle renames: old handles redirect and stay reserved for 30 days
 - 034 Species catalog: aliases (puppy, gecko, bunny) map to one species for pets and search
+- 035 Profile view: one call with age, counts, family, relationship and why our pets are friends
 
 ## Planned
 
