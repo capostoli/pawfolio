@@ -94,6 +94,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 087 Web settings: signed-in devices, change password, download my data, delete account with handle confirmation
 - 088 Web report menu on other people's posts; the post is hidden for the reporter at once
 - 089 Playdates in the web client: ask from a pet's page, accept from the inbox; API lists incoming requests
+- 090 Request ids: x-request-id on every response, in the log line, and in 500 error bodies
 
 ## Planned
 

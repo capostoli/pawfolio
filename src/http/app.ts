@@ -1,4 +1,5 @@
 import { createServer, type Server } from "node:http";
+import { randomUUID } from "node:crypto";
 import { type DB } from "../db.ts";
 import { DomainError } from "../errors.ts";
 import { readJson, Router, sendJson, type Ctx } from "./router.ts";
@@ -55,12 +56,16 @@ export function createApp(db: DB, opts: AppOptions = {}): App {
 
   const server = createServer(async (req, res) => {
     const started = performance.now();
+    // One id per request, returned to the client and written to the log, so a bug report can be matched to its log line.
+    const requestId = randomUUID();
+    res.setHeader("x-request-id", requestId);
     if (opts.log) {
       const log = opts.log;
       res.on("finish", () => {
         log(
           JSON.stringify({
             t: new Date().toISOString(),
+            id: requestId,
             method: req.method,
             path: (req.url ?? "/").split("?")[0],
             status: res.statusCode,
@@ -108,8 +113,8 @@ export function createApp(db: DB, opts: AppOptions = {}): App {
         if (err.code === "rate_limited") res.setHeader("retry-after", "60");
         sendJson(res, err.status, { error: { code: err.code, message: err.message } });
       } else {
-        console.error(err);
-        sendJson(res, 500, { error: { code: "internal", message: "something went wrong" } });
+        console.error(`[${requestId}]`, err);
+        sendJson(res, 500, { error: { code: "internal", message: "something went wrong", requestId } });
       }
     }
   });
