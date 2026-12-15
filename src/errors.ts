@@ -3,7 +3,8 @@ export type ErrorCode =
   | "conflict"
   | "invalid"
   | "forbidden"
-  | "unauthorized";
+  | "unauthorized"
+  | "rate_limited";
 
 const STATUS: Record<ErrorCode, number> = {
   not_found: 404,
@@ -11,6 +12,7 @@ const STATUS: Record<ErrorCode, number> = {
   invalid: 400,
   forbidden: 403,
   unauthorized: 401,
+  rate_limited: 429,
 };
 
 export class DomainError extends Error {

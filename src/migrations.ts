@@ -211,4 +211,14 @@ export const migrations: Migration[] = [
       CREATE INDEX sessions_by_account ON sessions(account_id);
     `,
   },
+  {
+    version: 13,
+    sql: `
+      CREATE TABLE login_failures (
+        email TEXT NOT NULL COLLATE NOCASE,
+        at TEXT NOT NULL
+      );
+      CREATE INDEX login_failures_by_email ON login_failures(email, at);
+    `,
+  },
 ];

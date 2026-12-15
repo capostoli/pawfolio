@@ -45,3 +45,14 @@ test("changing the password signs out other devices", () => {
   assert.equal(authenticate(db, laptop.token).handle, "dave");
   assert.equal(login(db, dave.email, "a-new-long-password").profile.handle, "dave");
 });
+
+test("five wrong passwords lock the email for 15 minutes", (t) => {
+  t.after(() => setClock(null));
+  setClock(new Date("2026-01-01T00:00:00Z"));
+  const db = openDb();
+  register(db, dave);
+  for (let i = 0; i < 5; i++) assert.throws(() => login(db, dave.email, "wrong-password!"), /wrong/);
+  assert.throws(() => login(db, dave.email, dave.password), /too many attempts/);
+  advanceClock(16 * 60_000);
+  assert.equal(login(db, dave.email, dave.password).profile.handle, "dave");
+});

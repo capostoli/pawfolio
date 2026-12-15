@@ -44,8 +44,31 @@ export function register(db: DB, input: SignUpInput & { password: string }, user
 // A fixed hash so unknown emails cost the same time as wrong passwords.
 let dummyHash: string | null = null;
 
+export const MAX_FAILURES = 5;
+export const FAILURE_WINDOW_MIN = 15;
+
 export function login(db: DB, email: string, password: string, userAgent = ""): Session {
-  const acct = db.prepare("SELECT id, password_hash FROM accounts WHERE email = ?").get(String(email).trim().toLowerCase()) as
+  const key = String(email).trim().toLowerCase();
+  const since = new Date(now().getTime() - FAILURE_WINDOW_MIN * 60_000).toISOString();
+  db.prepare("DELETE FROM login_failures WHERE at < ?").run(since);
+  const fails = Number((db.prepare("SELECT COUNT(*) AS n FROM login_failures WHERE email = ?").get(key) as { n: number }).n);
+  if (fails >= MAX_FAILURES) {
+    throw new DomainError("rate_limited", `too many attempts, try again in ${FAILURE_WINDOW_MIN} minutes`);
+  }
+  try {
+    const session = checkCredentials(db, key, password, userAgent);
+    db.prepare("DELETE FROM login_failures WHERE email = ?").run(key);
+    return session;
+  } catch (err) {
+    if (err instanceof DomainError && err.code === "unauthorized") {
+      db.prepare("INSERT INTO login_failures (email, at) VALUES (?, ?)").run(key, nowIso());
+    }
+    throw err;
+  }
+}
+
+function checkCredentials(db: DB, email: string, password: string, userAgent: string): Session {
+  const acct = db.prepare("SELECT id, password_hash FROM accounts WHERE email = ?").get(email) as
     | { id: string; password_hash: string | null }
     | undefined;
   if (!acct?.password_hash) {
