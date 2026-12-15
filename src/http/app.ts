@@ -20,6 +20,8 @@ export interface AppOptions {
   writesPerMinute?: number;
   /** Browser origins allowed to call the API (CORS). Same-origin needs no entry. */
   allowedOrigins?: string[];
+  /** Receives one JSON log line per request. Paths only: no query strings, no headers, no bodies. */
+  log?: (line: string) => void;
 }
 
 export function createApp(db: DB, opts: AppOptions = {}): App {
@@ -37,6 +39,21 @@ export function createApp(db: DB, opts: AppOptions = {}): App {
   inboxRoutes(router, db);
 
   const server = createServer(async (req, res) => {
+    const started = performance.now();
+    if (opts.log) {
+      const log = opts.log;
+      res.on("finish", () => {
+        log(
+          JSON.stringify({
+            t: new Date().toISOString(),
+            method: req.method,
+            path: (req.url ?? "/").split("?")[0],
+            status: res.statusCode,
+            ms: Math.round(performance.now() - started),
+          }),
+        );
+      });
+    }
     try {
       const url = new URL(req.url ?? "/", "http://localhost");
       const origin = req.headers.origin;

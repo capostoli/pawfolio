@@ -53,6 +53,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 046 Server entry: npm start, WAL mode, hourly birthday job, graceful shutdown
 - 047 Rate limiting: token buckets per IP, separate read and write budgets, 429 with retry-after
 - 048 CORS: allow-list of origins (PAWFOLIO_ORIGINS), preflight handling
+- 049 Request log: one JSON line per request with method, path, status, duration; no queries or tokens
 
 ## Planned
 
