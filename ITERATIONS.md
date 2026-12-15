@@ -16,6 +16,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 009 Friend requests: list incoming and outgoing, decline
 - 010 Blocking: ends friendship and requests; any guardian's block cancels the derived pet friendship
 - 011 Mutual friends and friend-of-friend suggestions that skip pending and blocked people
+- 012 Playdates: explicit pet-to-pet links for pets whose humans are not friends
 
 ## Planned
 

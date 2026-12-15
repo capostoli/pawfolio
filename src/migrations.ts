@@ -66,4 +66,21 @@ export const migrations: Migration[] = [
       CREATE INDEX blocks_by_blocked ON blocks(blocked_id);
     `,
   },
+  {
+    version: 3,
+    sql: `
+      CREATE TABLE playdates (
+        from_pet_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        to_pet_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        requested_by TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        status TEXT NOT NULL CHECK (status IN ('pending', 'accepted')),
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (from_pet_id, to_pet_id),
+        CHECK (from_pet_id <> to_pet_id)
+      );
+      CREATE UNIQUE INDEX playdates_one_per_pair
+        ON playdates(min(from_pet_id, to_pet_id), max(from_pet_id, to_pet_id));
+      CREATE INDEX playdates_by_to ON playdates(to_pet_id);
+    `,
+  },
 ];

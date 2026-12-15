@@ -149,7 +149,7 @@ export function friendSuggestions(db: DB, humanId: string, limit = 10): Suggesti
     .sort((a, b) => b.mutualCount - a.mutualCount || a.profile.handle.localeCompare(b.profile.handle));
 }
 
-export type PetFriendReason = "guardians_are_friends" | "housemates";
+export type PetFriendReason = "guardians_are_friends" | "housemates" | "playdate";
 
 export interface PetFriend {
   pet: Profile;
@@ -177,6 +177,10 @@ export function petFriendsOf(db: DB, petId: string): PetFriend[] {
          UNION
          SELECT g.pet_id, 'housemates' AS reason
          FROM guardianships g JOIN my_guardians mg ON mg.human_id = g.human_id
+         UNION
+         SELECT CASE WHEN p.from_pet_id = :pet THEN p.to_pet_id ELSE p.from_pet_id END, 'playdate' AS reason
+         FROM playdates p
+         WHERE p.status = 'accepted' AND (p.from_pet_id = :pet OR p.to_pet_id = :pet)
        )
        SELECT c.pet_id, group_concat(DISTINCT c.reason) AS reasons
        FROM candidates c
