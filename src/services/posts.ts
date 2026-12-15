@@ -113,3 +113,26 @@ export function getPost(db: DB, id: string): Post {
     edited_at: row.edited_at,
   };
 }
+
+export interface PostPatch {
+  caption?: string;
+  visibility?: Visibility;
+}
+
+/** Only the author edits. Photos and tagged pets stay fixed, as on Instagram. */
+export function editPost(db: DB, actorId: string, postId: string, patch: PostPatch): Post {
+  const post = getPost(db, postId);
+  if (post.author.id !== actorId) throw new DomainError("forbidden", "only the author can edit this post");
+  const caption = patch.caption === undefined ? post.caption : v.text("caption", patch.caption, { max: 2200 });
+  const visibility = patch.visibility === undefined ? post.visibility : v.oneOf("visibility", patch.visibility, VISIBILITIES);
+  db.prepare("UPDATE posts SET caption = ?, visibility = ?, edited_at = ? WHERE id = ?").run(caption, visibility, nowIso(), postId);
+  return getPost(db, postId);
+}
+
+/** The author, or the owner of any tagged pet, deletes the post. */
+export function deletePost(db: DB, actorId: string, postId: string): void {
+  const post = getPost(db, postId);
+  const ownsTaggedPet = post.pets.some((p) => roleOf(db, p.id, actorId) === "owner");
+  if (post.author.id !== actorId && !ownsTaggedPet) throw new DomainError("forbidden", "you cannot delete this post");
+  db.prepare("DELETE FROM posts WHERE id = ?").run(postId);
+}

@@ -27,6 +27,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 020 Likes: a human likes as themself or as one of their pets; respects visibility
 - 021 Comments: as a human or as a pet; author, pet guardian or post author may delete
 - 022 Feeds: home (friends + follows), pet and author feeds with keyset cursors
+- 023 Edit and delete posts: author edits; author or pet owner deletes; comments cascade
 
 ## Planned
 
