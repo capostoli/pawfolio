@@ -23,6 +23,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 016 Memorial profiles: owner marks a pet as remembered; profile and friendships stay
 - 017 Follows: one-way follows of human or pet profiles, counts, block cleanup
 - 018 Posts: humans post photos and videos for their pets, with visibility and alt text
+- 019 Post visibility: public, friends, private; guardians always see; blocks hide; hidden = not found
 
 ## Planned
 
