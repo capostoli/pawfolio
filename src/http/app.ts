@@ -4,6 +4,8 @@ import { DomainError } from "../errors.ts";
 import { readJson, Router, sendJson, type Ctx } from "./router.ts";
 import { RateLimiter } from "./ratelimit.ts";
 import { openApi } from "./openapi.ts";
+import { uploadRoutes } from "./routes/uploads.ts";
+import { UploadStore } from "../services/uploads.ts";
 import { authRoutes } from "./routes/auth.ts";
 import { profileRoutes } from "./routes/profiles.ts";
 import { socialRoutes } from "./routes/social.ts";
@@ -23,6 +25,8 @@ export interface AppOptions {
   allowedOrigins?: string[];
   /** Receives one JSON log line per request. Paths only: no query strings, no headers, no bodies. */
   log?: (line: string) => void;
+  /** Folder for uploaded photos and videos. Default: ./uploads */
+  uploadDir?: string;
 }
 
 export function createApp(db: DB, opts: AppOptions = {}): App {
@@ -38,6 +42,7 @@ export function createApp(db: DB, opts: AppOptions = {}): App {
   socialRoutes(router, db);
   contentRoutes(router, db);
   inboxRoutes(router, db);
+  uploadRoutes(router, db, new UploadStore(opts.uploadDir ?? "uploads"));
   router.get("/openapi.json", () => openApi(router, "0.1.0"));
 
   const server = createServer(async (req, res) => {
@@ -78,7 +83,7 @@ export function createApp(db: DB, opts: AppOptions = {}): App {
         sendJson(res, 405, { error: { code: "method_not_allowed", message: "method not allowed" } });
         return;
       }
-      const ctx: Ctx = { req, res, params: found.params, query: url.searchParams, body: await readJson(req), userId: null, token: null };
+      const ctx: Ctx = { req, res, params: found.params, query: url.searchParams, body: url.pathname === "/uploads" ? undefined : await readJson(req), userId: null, token: null };
       const out = await found.handler(ctx);
       if (res.headersSent) return;
       if (out === undefined) {

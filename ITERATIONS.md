@@ -55,6 +55,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 048 CORS: allow-list of origins (PAWFOLIO_ORIGINS), preflight handling
 - 049 Request log: one JSON line per request with method, path, status, duration; no queries or tokens
 - 050 OpenAPI 3.1 document at /openapi.json, generated from the route table
+- 051 Media uploads: raw-body upload, magic-byte type check, 15 MB cap, safe file names, immutable serving
 
 ## Planned
 
