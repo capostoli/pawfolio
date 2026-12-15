@@ -30,6 +30,28 @@ transaction, and no background job can leave stale rows.
 
 Each pet friendship comes with a `reasons` list, so the UI can say "Friends because Dave and Chris are friends".
 
+## Data model
+
+17 versioned migrations in `src/migrations.ts`. Main tables:
+
+| Table | Holds | Notes |
+|---|---|---|
+| `accounts` | Email, password hash | One per person |
+| `profiles` | Humans and pets | `kind` = human or pet; a CHECK keeps humans tied to an account and pets to a species |
+| `guardianships` | Pet to human links | `owner` or `co_guardian` |
+| `friendships` | Human to human | `pending` or `accepted`; one row per pair (unique index on min/max) |
+| `playdates` | Pet to pet | Explicit pet friendships |
+| `blocks`, `follows` | Safety and one-way follows | |
+| `posts`, `post_pets`, `post_media`, `post_hashtags` | Content | Every post tags at least one pet |
+| `likes`, `comments` | Reactions | `profile_id` (who it shows as) and `acted_by` (the human) |
+| `notifications` | Inbox | One row per recipient |
+| `sessions`, `login_failures` | Auth | Token hashes only |
+| `external_accounts`, `oauth_states`, `imported_media`, `cross_posts`, `webhook_events` | Instagram | Tokens encrypted |
+| `reports` | Moderation | |
+| `handle_history` | Old handles | Redirect for 30 days |
+
+There is deliberately **no pet friendship table**. See "The pet friendship rule" above.
+
 ## Layers
 
 ```

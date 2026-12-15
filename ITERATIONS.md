@@ -103,6 +103,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 096 ROADMAP.md: what is done, open points, next work in order, and deviations from the original request
 - 097 (Error: this commit holds only the log line. The README change failed to save and landed in 098.)
 - 098 README: CI badge, the Dave and Chris example, feature list, run and Docker steps, document index (the change 097 missed)
+- 099 Architecture: data model table for all 17 migrations; final browser walkthrough (join, add pet, playdate across two accounts, settings) passed
 
 ## Planned
 
