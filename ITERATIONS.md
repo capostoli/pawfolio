@@ -50,6 +50,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 043 HTTP social graph: friend requests, pet friends with reasons, suggestions, follows, blocks, playdates
 - 044 HTTP content: posts, likes and comments as a pet, home/pet/author/hashtag feeds, trending
 - 045 HTTP notifications inbox (unread, mark read) and profile search
+- 046 Server entry: npm start, WAL mode, hourly birthday job, graceful shutdown
 
 ## Planned
 

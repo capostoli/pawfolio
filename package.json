@@ -11,6 +11,7 @@
     "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\"",
     "typecheck": "tsc -p .",
     "seed": "node --disable-warning=ExperimentalWarning scripts/seed.ts",
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
     "check": "npm run typecheck && npm test"
   },
   "license": "MIT",
