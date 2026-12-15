@@ -91,6 +91,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 084 Signed-in devices: list sessions and sign one out, with ids that cannot be used as tokens
 - 085 Data export: GET /me/export gives a person all their data, including actions taken as their pets
 - 086 Reports: report a post (spam, harassment, animal harm...), it leaves your feeds, moderation queue puts animal harm first
+- 087 Web settings: signed-in devices, change password, download my data, delete account with handle confirmation
 
 ## Planned
 

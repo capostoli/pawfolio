@@ -4,6 +4,7 @@ import { feedView } from "./views/feed.js";
 import { editProfileView, newPetView, profileView } from "./views/profile.js";
 import { searchView, tagView } from "./views/search.js";
 import { notificationsView } from "./views/notifications.js";
+import { settingsView } from "./views/settings.js";
 
 const app = document.getElementById("app");
 const state = { me: null, myPets: [], instagram: false, unread: 0 };
@@ -55,7 +56,7 @@ function shell() {
       "nav",
       {},
       me
-        ? [link("#/search", "Search"), link("#/notifications", ["Inbox", state.unread ? h("span", { class: "badge", "aria-label": `${state.unread} unread` }, String(state.unread)) : null]), link(`#/@${me.handle}`, `@${me.handle}`), h("button", { class: "quiet", onclick: signOut }, "Sign out")]
+        ? [link("#/search", "Search"), link("#/notifications", ["Inbox", state.unread ? h("span", { class: "badge", "aria-label": `${state.unread} unread` }, String(state.unread)) : null]), link(`#/@${me.handle}`, `@${me.handle}`), link("#/settings", "Settings"), h("button", { class: "quiet", onclick: signOut }, "Sign out")]
         : [link("#/signin", "Sign in"), link("#/join", "Join", { class: "button" })],
     ),
   );
@@ -123,6 +124,7 @@ route(/^\/@([A-Za-z0-9_]{3,30})$/, profileView);
 route(/^\/pets\/new$/, newPetView);
 route(/^\/search$/, searchView);
 route(/^\/notifications$/, notificationsView);
+route(/^\/settings$/, settingsView);
 route(/^\/tag\/([^/]+)$/, tagView);
 route(/^\/@([A-Za-z0-9_]{3,30})\/edit$/, editProfileView);
 

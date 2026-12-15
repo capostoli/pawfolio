@@ -143,3 +143,7 @@ textarea { min-height: 88px; resize: vertical; }
 }
 
 button.quiet.on { border-color: var(--accent); color: var(--accent); }
+
+button.danger { background: var(--danger); border-color: var(--danger); }
+button.danger:hover { background: #821d1a; }
+.danger-zone { border-color: #e7c2bf; }
