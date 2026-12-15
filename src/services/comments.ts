@@ -6,6 +6,7 @@ import * as v from "../validate.ts";
 import { getProfile, type Profile } from "./profiles.ts";
 import { checkActingAs } from "./likes.ts";
 import { canView } from "./visibility.ts";
+import { notify, postAudienceOwners } from "./notifications.ts";
 
 export interface Comment {
   id: string;
@@ -32,6 +33,7 @@ export function addComment(db: DB, actorId: string, postId: string, body: string
   db.prepare(
     "INSERT INTO comments (id, post_id, profile_id, acted_by, body, created_at) VALUES (?, ?, ?, ?, ?, ?)",
   ).run(id, postId, asProfileId, actorId, text, nowIso());
+  notify(db, postAudienceOwners(db, postId), "comment", asProfileId, postId, actorId);
   return getComment(db, id);
 }
 

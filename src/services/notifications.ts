@@ -85,3 +85,15 @@ export function unreadCount(db: DB, humanId: string): number {
 export function markAllRead(db: DB, humanId: string): void {
   db.prepare("UPDATE notifications SET read_at = ? WHERE recipient_id = ? AND read_at IS NULL").run(nowIso(), humanId);
 }
+
+/** The author of a post and the guardians of every pet in it. */
+export function postAudienceOwners(db: DB, postId: string): string[] {
+  return (
+    db
+      .prepare(
+        `SELECT author_id AS id FROM posts WHERE id = :p
+         UNION SELECT g.human_id FROM post_pets pp JOIN guardianships g ON g.pet_id = pp.pet_id WHERE pp.post_id = :p`,
+      )
+      .all({ p: postId }) as { id: string }[]
+  ).map((r) => r.id);
+}

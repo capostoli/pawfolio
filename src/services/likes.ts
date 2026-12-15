@@ -4,6 +4,7 @@ import { nowIso } from "../clock.ts";
 import { getProfile, type Profile } from "./profiles.ts";
 import { roleOf } from "./guardians.ts";
 import { canView } from "./visibility.ts";
+import { notify, postAudienceOwners } from "./notifications.ts";
 
 /**
  * `actorId` (a human) likes a post as `asProfileId`: as themself, or as one of
@@ -12,9 +13,10 @@ import { canView } from "./visibility.ts";
 export function like(db: DB, actorId: string, postId: string, asProfileId: string = actorId): void {
   checkActingAs(db, actorId, asProfileId);
   if (!canView(db, actorId, postId)) throw new DomainError("not_found", "post not found");
-  db.prepare(
+  const res = db.prepare(
     "INSERT INTO likes (post_id, profile_id, acted_by, created_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
   ).run(postId, asProfileId, actorId, nowIso());
+  if (res.changes > 0) notify(db, postAudienceOwners(db, postId), "like", asProfileId, postId, actorId);
 }
 
 export function unlike(db: DB, actorId: string, postId: string, asProfileId: string = actorId): void {
