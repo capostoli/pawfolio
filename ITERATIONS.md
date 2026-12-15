@@ -81,6 +81,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 074 Web inbox: readable notification lines, accept or decline friend requests, unread badge in the top bar
 - 075 Web Instagram: connect button, callback page, import and unlink on the edit page
 - 076 Web client checks: every file parses, every import resolves to a real export, no innerHTML anywhere
+- 077 Web feed: 'People you may know' card from friend-of-friend suggestions
 
 ## Planned
 
