@@ -7,6 +7,7 @@ import { openApi } from "./openapi.ts";
 import { uploadRoutes } from "./routes/uploads.ts";
 import { UploadStore } from "../services/uploads.ts";
 import { instagramRoutes, type InstagramWiring } from "./routes/instagram.ts";
+import { serveStatic } from "./static.ts";
 import { authRoutes } from "./routes/auth.ts";
 import { profileRoutes } from "./routes/profiles.ts";
 import { socialRoutes } from "./routes/social.ts";
@@ -30,6 +31,8 @@ export interface AppOptions {
   uploadDir?: string;
   /** Instagram app wiring. Leave out to run without Instagram. */
   instagram?: InstagramWiring;
+  /** Folder with the web client. Default: ./web. Set to null for API only. */
+  webDir?: string | null;
 }
 
 export function createApp(db: DB, opts: AppOptions = {}): App {
@@ -83,7 +86,11 @@ export function createApp(db: DB, opts: AppOptions = {}): App {
       const ip = req.socket.remoteAddress ?? "unknown";
       (req.method === "GET" || req.method === "HEAD" ? reads : writes).take(ip);
       const found = router.match(req.method ?? "GET", url.pathname);
-      if (found === null) throw new DomainError("not_found", "no such endpoint");
+      if (found === null) {
+        const webDir = opts.webDir === undefined ? "web" : opts.webDir;
+        if ((req.method === "GET" || req.method === "HEAD") && webDir && serveStatic(webDir, url.pathname, res)) return;
+        throw new DomainError("not_found", "no such endpoint");
+      }
       if (found === "method_not_allowed") {
         sendJson(res, 405, { error: { code: "method_not_allowed", message: "method not allowed" } });
         return;
