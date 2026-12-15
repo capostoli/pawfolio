@@ -53,7 +53,7 @@ export async function profileView(main, ctx, handle) {
   const p = v.profile;
   const isPet = p.kind === "pet";
   const facts = isPet
-    ? [p.species, p.breed, ageText(v.age), p.remembered ? "In loving memory" : null].filter(Boolean).join(" Â· ")
+    ? [p.species, p.breed, ageText(v.age), p.remembered ? "In loving memory" : null].filter(Boolean).join(" Ã‚Â· ")
     : null;
 
   const friends = h("section", { class: "card" }, h("h2", {}, isPet ? "Pet friends" : "Friends"), h("p", { class: "muted" }, "Loading..."));
@@ -80,7 +80,7 @@ export async function profileView(main, ctx, handle) {
         h("span", { class: `avatar big ${p.kind}`, "aria-hidden": "true" }, p.displayName.slice(0, 1).toUpperCase()),
         h("div", {},
           h("h1", {}, p.displayName),
-          h("p", { class: "muted" }, `@${p.handle}`, facts ? ` Â· ${facts}` : ""),
+          h("p", { class: "muted" }, `@${p.handle}`, facts ? ` Ã‚Â· ${facts}` : ""),
           v.instagram ? h("p", { class: "small" }, "Instagram: ", h("a", { href: v.instagram.url, rel: "noopener", target: "_blank" }, `@${v.instagram.username}`)) : null)),
       p.bio ? h("p", { class: "bio" }, p.bio) : null,
       h("dl", { class: "stats" },
@@ -139,6 +139,7 @@ export async function editProfileView(main, ctx, handle) {
         const saved = await patch(`/profiles/${enc(p.handle)}`, body);
         location.hash = `#/@${enc(saved.handle)}`;
       })),
+    ctx.instagram ? instagramCard(p, v) : null,
     isPet ? guardiansCard(p, v, ctx, isOwner) : null,
     isPet && isOwner ? h("section", { class: "card narrow" },
       h("h2", {}, "Memorial"),
@@ -164,4 +165,33 @@ function guardiansCard(p, v, ctx, isOwner) {
       await post(`/pets/${enc(p.handle)}/guardians`, { handle: vals.handle.replace(/^@/, "") });
       ctx.rerender();
     }) : null);
+}
+function instagramCard(p, v) {
+  const base = `/profiles/${enc(p.handle)}/instagram`;
+  const status = h("p", { class: "muted", role: "status" });
+  const linked = v.instagram;
+  return h("section", { class: "card narrow" },
+    h("h2", {}, "Instagram"),
+    linked
+      ? [h("p", {}, "Linked to ", h("a", { href: linked.url, target: "_blank", rel: "noopener" }, `@${linked.username}`), "."),
+         p.kind === "pet" ? h("button", { async onclick(e) {
+           e.target.disabled = true;
+           status.textContent = "Importing posts...";
+           try {
+             const r = await post(`${base}/import`, {});
+             status.textContent = `Imported ${r.imported} new post${r.imported === 1 ? "" : "s"}.`;
+           } catch (err) { status.textContent = err.message; }
+           e.target.disabled = false;
+         } }, "Import posts from Instagram") : null,
+         " ",
+         h("button", { class: "quiet", async onclick() { await del(base); location.reload(); } }, "Unlink")]
+      : [h("p", { class: "muted" }, p.kind === "pet"
+          ? "Does this pet have its own Instagram? Link it to import posts and share new ones there. It must be a business or creator account."
+          : "Link your Instagram account."),
+         h("button", { async onclick() {
+           const { url } = await post(`${base}/connect`, {});
+           sessionStorage.setItem("pawfolio.igReturn", `#/@${p.handle}/edit`);
+           location.href = url;
+         } }, "Connect Instagram")],
+    status);
 }

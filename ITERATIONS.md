@@ -79,6 +79,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 072 Web edit profile: name, handle, bio, breed, birthday; co-guardians; memorial switch for owners
 - 073 Web search (live, pets or people) with trending tags, and hashtag pages
 - 074 Web inbox: readable notification lines, accept or decline friend requests, unread badge in the top bar
+- 075 Web Instagram: connect button, callback page, import and unlink on the edit page
 
 ## Planned
 
