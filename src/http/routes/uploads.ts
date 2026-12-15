@@ -1,4 +1,4 @@
-﻿import { type DB } from "../../db.ts";
+import { type DB } from "../../db.ts";
 import { DomainError } from "../../errors.ts";
 import { MAX_UPLOAD_BYTES, type UploadStore } from "../../services/uploads.ts";
 import type { Router } from "../router.ts";

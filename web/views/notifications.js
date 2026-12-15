@@ -1,4 +1,4 @@
-﻿import { get, post } from "../api.js";
+import { get, post } from "../api.js";
 import { h, handleLink, initial, mount, timeAgo } from "../ui.js";
 
 /** One readable line per notification. Pets speak for themselves: "@cornelius liked your post". */

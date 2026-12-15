@@ -1,4 +1,4 @@
-﻿import { get } from "../api.js";
+import { get } from "../api.js";
 import { h, handleLink, initial, link, mount } from "../ui.js";
 import { pager } from "./posts.js";
 

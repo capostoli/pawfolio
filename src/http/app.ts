@@ -1,4 +1,4 @@
-﻿import { createServer, type Server } from "node:http";
+import { createServer, type Server } from "node:http";
 import { type DB } from "../db.ts";
 import { DomainError } from "../errors.ts";
 import { readJson, Router, sendJson, type Ctx } from "./router.ts";

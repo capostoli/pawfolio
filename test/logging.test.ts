@@ -1,4 +1,4 @@
-﻿import { test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openDb } from "../src/db.ts";
 import { startServer } from "./helpers/http.ts";

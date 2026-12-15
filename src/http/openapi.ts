@@ -1,4 +1,4 @@
-﻿import type { Router } from "./router.ts";
+import type { Router } from "./router.ts";
 
 /** A minimal OpenAPI 3.1 document built from the live route table, so it cannot drift. */
 export function openApi(router: Router, version: string) {

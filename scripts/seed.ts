@@ -1,4 +1,4 @@
-﻿import { mkdirSync, existsSync } from "node:fs";
+import { mkdirSync, existsSync } from "node:fs";
 import { dirname } from "node:path";
 import { openDb } from "../src/db.ts";
 import { DEMO_PASSWORD, seedDemo } from "../src/seed.ts";

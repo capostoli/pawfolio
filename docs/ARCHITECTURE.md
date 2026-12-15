@@ -1,4 +1,4 @@
-﻿# Pawfolio architecture
+# Pawfolio architecture
 
 Pawfolio is a social network where pets have their own profiles next to their humans.
 

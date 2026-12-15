@@ -1,4 +1,4 @@
-﻿import { type DB } from "../db.ts";
+import { type DB } from "../db.ts";
 import { now, nowIso } from "../clock.ts";
 import type { SecretBox } from "../secretbox.ts";
 import type { InstagramClient } from "../integrations/instagram/client.ts";

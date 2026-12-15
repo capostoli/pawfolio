@@ -1,4 +1,4 @@
-﻿import { type DB } from "../../db.ts";
+import { type DB } from "../../db.ts";
 import { inbox, markAllRead, unreadCount } from "../../services/notifications.ts";
 import { searchProfiles } from "../../services/search.ts";
 import { profileOut } from "../serialize.ts";

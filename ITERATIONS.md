@@ -84,6 +84,7 @@ Each line says what changed. The plan for the next iterations is at the bottom.
 - 077 Web feed: 'People you may know' card from friend-of-friend suggestions
 - 078 Fix stale clients after deploy: static files use ETag revalidation (no-cache + 304) instead of a 5-minute cache
 - 079 Fix inbox wording: a mention of your pet no longer reads as a mention of you
+- 080 Fix text encoding: remove BOMs, repair double-encoded separators, add an encoding guard test; phone layout for the top bar
 
 ## Planned
 

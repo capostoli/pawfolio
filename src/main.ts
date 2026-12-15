@@ -1,4 +1,4 @@
-﻿import { loadConfig } from "./config.ts";
+import { loadConfig } from "./config.ts";
 import { serve } from "./server.ts";
 
 const cfg = loadConfig();

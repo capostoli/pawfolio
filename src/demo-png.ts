@@ -1,4 +1,4 @@
-﻿import { deflateSync } from "node:zlib";
+import { deflateSync } from "node:zlib";
 
 /** A small PNG encoder for demo pictures (no image library needed). */
 export function png(width: number, height: number, pixel: (x: number, y: number) => [number, number, number]): Buffer {

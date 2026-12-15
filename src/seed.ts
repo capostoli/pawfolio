@@ -1,4 +1,4 @@
-﻿import { type DB } from "./db.ts";
+import { type DB } from "./db.ts";
 import { acceptFriendship, requestFriendship } from "./services/friends.ts";
 import { addPet, signUp, updateProfile, type Profile } from "./services/profiles.ts";
 import { createPost } from "./services/posts.ts";

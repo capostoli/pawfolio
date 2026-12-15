@@ -53,7 +53,7 @@ export async function profileView(main, ctx, handle) {
   const p = v.profile;
   const isPet = p.kind === "pet";
   const facts = isPet
-    ? [p.species, p.breed, ageText(v.age), p.remembered ? "In loving memory" : null].filter(Boolean).join(" Ã‚Â· ")
+    ? [p.species, p.breed, ageText(v.age), p.remembered ? "In loving memory" : null].filter(Boolean).join(" · ")
     : null;
 
   const friends = h("section", { class: "card" }, h("h2", {}, isPet ? "Pet friends" : "Friends"), h("p", { class: "muted" }, "Loading..."));
@@ -80,7 +80,7 @@ export async function profileView(main, ctx, handle) {
         h("span", { class: `avatar big ${p.kind}`, "aria-hidden": "true" }, p.displayName.slice(0, 1).toUpperCase()),
         h("div", {},
           h("h1", {}, p.displayName),
-          h("p", { class: "muted" }, `@${p.handle}`, facts ? ` Ã‚Â· ${facts}` : ""),
+          h("p", { class: "muted" }, `@${p.handle}`, facts ? ` · ${facts}` : ""),
           v.instagram ? h("p", { class: "small" }, "Instagram: ", h("a", { href: v.instagram.url, rel: "noopener", target: "_blank" }, `@${v.instagram.username}`)) : null)),
       p.bio ? h("p", { class: "bio" }, p.bio) : null,
       h("dl", { class: "stats" },

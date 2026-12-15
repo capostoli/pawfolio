@@ -1,4 +1,4 @@
-﻿import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { type DB } from "../../db.ts";
 import { DomainError } from "../../errors.ts";
 import { nowIso } from "../../clock.ts";

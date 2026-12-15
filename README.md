@@ -1,4 +1,4 @@
-﻿# Pawfolio
+# Pawfolio
 
 A social network for pets and their humans. Think Instagram, where Buck the labrador has his own profile next to Dave's.
 

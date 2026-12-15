@@ -1,4 +1,4 @@
-﻿import { SecretBox } from "./secretbox.ts";
+import { SecretBox } from "./secretbox.ts";
 import { InstagramClient } from "./integrations/instagram/client.ts";
 import type { InstagramWiring } from "./http/routes/instagram.ts";
 

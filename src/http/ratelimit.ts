@@ -1,4 +1,4 @@
-﻿import { now } from "../clock.ts";
+import { now } from "../clock.ts";
 import { DomainError } from "../errors.ts";
 
 /**

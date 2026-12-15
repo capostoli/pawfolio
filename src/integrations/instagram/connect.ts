@@ -1,4 +1,4 @@
-﻿import { randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { type DB } from "../../db.ts";
 import { DomainError } from "../../errors.ts";
 import { now, nowIso } from "../../clock.ts";

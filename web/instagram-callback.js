@@ -1,4 +1,4 @@
-﻿import { post } from "./api.js";
+import { post } from "./api.js";
 
 // Instagram sends the browser here with ?code=...&state=... (or ?error=...).
 const params = new URLSearchParams(location.search);

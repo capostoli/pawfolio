@@ -1,4 +1,4 @@
-﻿// DOM helpers. Text always goes in as text nodes, never parsed as HTML,
+// DOM helpers. Text always goes in as text nodes, never parsed as HTML,
 // so captions and names cannot inject markup.
 
 export function h(tag, attrs = {}, ...children) {

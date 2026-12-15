@@ -1,4 +1,4 @@
-﻿import { type DB } from "../../db.ts";
+import { type DB } from "../../db.ts";
 import { DomainError } from "../../errors.ts";
 import { nowIso } from "../../clock.ts";
 import type { SecretBox } from "../../secretbox.ts";
